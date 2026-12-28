@@ -16,15 +16,21 @@
     .replace(/[\u064B-\u065F\u0670]/g, '')
     .trim();
 
+  const fullText = JSON.parse(document.getElementById('search-index')?.textContent || '{}');
+  const index = new Map(cards.map(card => {
+    const path = card.querySelector('h2 a')?.getAttribute('href');
+    return [card, normalize([card.textContent, card.dataset.keywords, fullText[path]].join(' '))];
+  }));
+
   function update() {
     const query = normalize(search?.value);
     let visible = 0;
 
     cards.forEach(card => {
       const categories = (card.dataset.category || '').split(' ');
-      const haystack = normalize(card.textContent + ' ' + (card.dataset.keywords || ''));
+      const haystack = index.get(card);
       const matchesCategory = activeCategory === 'all' || categories.includes(activeCategory);
-      const matchesQuery = !query || haystack.includes(query);
+      const matchesQuery = !query || query.split(/\s+/).every(term => haystack.includes(term));
       const show = matchesCategory && matchesQuery;
       card.hidden = !show;
       if (show) visible += 1;
