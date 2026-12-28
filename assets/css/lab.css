@@ -1,0 +1,54 @@
+.lab{padding-block:2.2rem 4rem}
+.lab h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:1.6rem 0 1rem}
+.lab h3{font-size:1.25rem}
+.lab p{max-width:72ch}
+.lab .tray,.tray{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;margin:1.4rem 0}
+.lab-grid,.metrics,.fields{display:grid;gap:1.15rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.lab-card,.plot,.metrics>div,.sandbox{border-radius:18px;background:#fff;border:1px solid #d6e3e2;padding:clamp(1rem,2.2vw,1.65rem);min-width:0;color:var(--ink)}
+.lab-card{display:flex;flex-direction:column;gap:.6rem;text-decoration:none}
+.lab-card h3,.lab-card p{margin:0}
+.lab-card p{font-size:1rem;color:#415563}
+.lab-card b{margin-top:auto;color:#076356}
+a.lab-card:hover{border-color:#087664;box-shadow:var(--shadow-soft)}
+.spot{margin-block:1.6rem;padding:clamp(1.4rem,4vw,3rem);border-radius:22px;background:linear-gradient(115deg,#092234,#11434a);color:#e1f4f3;display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:1.3rem}
+.spot h2,.spot h3{color:#fff;margin:0 0 .8rem}
+.spot p{color:#d0e4e7;max-width:54ch}
+.spot .button{background:#89e7ce;color:#09293a;border-color:transparent}
+.spot .mini{display:flex;gap:3%;align-items:flex-end;justify-content:center;height:150px;border-bottom:1px solid #ffffff55;direction:ltr}
+.mini i{flex:1;background:#8ce3d6;border-radius:6px 6px 0 0}
+.mini i:nth-child(-n+8){background:#7cb4c9}
+.lab :is(select,input){width:100%;box-sizing:border-box;font:inherit;color:#102f42;border:1px solid #90aaa9;background:#fff;padding:.62rem .75rem;border-radius:10px;display:block;margin-top:.35rem}
+.lab label{font-size:.95rem;font-weight:600}
+.fields{grid-template-columns:repeat(3,minmax(0,1fr));margin-block:1rem}
+.metrics{grid-template-columns:repeat(5,minmax(0,1fr));margin-block:1.25rem;gap:.8rem}
+.metrics>div{font-size:.94rem;padding:1rem}
+.metrics strong,.sandbox output{display:block;font-size:clamp(1.5rem,3.2vw,2.55rem);font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums;color:#075d54;text-align:match-parent;overflow-wrap:anywhere}
+.metrics>div:last-child{background:#103447;color:white}
+.metrics>div:last-child strong{color:#8defda}
+.plot h2{margin-top:0}
+.bars{display:flex;gap:8px;align-items:flex-end;overflow:auto;padding:1rem 0}
+.bars>div{display:grid;justify-items:center;align-content:end;gap:6px;flex:1;min-width:54px;font-size:.95rem}
+.bars i{background:#56869e;width:72%;max-width:75px;border-radius:6px 6px 0 0}
+.bars .peak{background:#087866}
+.lab details{margin-block:1rem;border-block:1px solid var(--line);padding:.9rem 0}
+.lab summary{cursor:pointer;font-weight:bold;color:var(--accent-ink)}
+.lab table{width:100%;text-align:start;border-collapse:collapse}
+.lab td,.lab th{padding:.55rem;border-bottom:1px solid var(--line);text-align:start}
+.lab .invalid{font-size:1rem;color:#992c16}
+.lab .answer{padding:1.2rem;background:#e8f6f2;border-radius:12px}
+.lab .reading{max-width:770px;margin:auto}
+.lab .reading p{font-size:1.12rem;line-height:1.95}
+.lab .reading li{margin-bottom:1rem}
+.lab .back{color:var(--accent-ink);font-weight:bold}
+.lab .chip{color:#076456;font-weight:700;font-size:.88rem}
+.lab button{cursor:pointer}
+.lab .reset{background:transparent;color:#075d54;text-decoration:underline;border:0;font:inherit}
+@media(max-width:780px){.spot,.fields{grid-template-columns:1fr}.spot .mini{height:90px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics>div:last-child{grid-column:1/-1}.bars{gap:4px}.bars>div{min-width:48px}}
+@media print{.lab button,.lab .tray,.lab .back,.lab .spot,.site-header,.site-footer{display:none}.plot,.metrics>div{break-inside:avoid;print-color-adjust:exact}.bars>div{min-width:0}}
+.lab [data-preset]{font:inherit;font-size:.93rem;padding:.55rem 1rem;background:#f1f6f7;border:1px solid #c1d6d7;color:#143d4e;border-radius:22px}
+.lab [data-preset][aria-pressed=true]{color:white;background:#116657}
+.lab .reading h2{font-size:1.55rem}
+.lab-grid .lab-card{scroll-margin-top:110px}
+#scenarios,#calculators,#templates,#dashboard{scroll-margin-top:100px}
+.lab .tray .button{font-size:.94rem}
+.lab-card:focus-visible,.lab button:focus-visible,.lab select:focus-visible{outline:3px solid #b78230;outline-offset:4px}
