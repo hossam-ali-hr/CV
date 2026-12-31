@@ -114,3 +114,4 @@
   .calc-print-root tfoot{display:table-row-group}
   .calc-print-root .calc-help,.calc-print-root .calc-report-note{font-size:8.5pt;line-height:1.8;color:#333;background:white;padding:2mm 0;margin:2mm 0}
 }
+.calc-switch{margin:0 0 1.5rem;padding:.9rem 1.1rem;border-radius:12px;background:#edf6f2;font-weight:600}

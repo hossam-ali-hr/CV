@@ -26,8 +26,10 @@
 The site does not publish confidential company or employee data.
 
 ## HR tools
-- [Qatar leave and EOS calculator](https://hossamaly.com/en/tools/leave-eos-calculator.html)
-- [حاسبة الإجازات ونهاية الخدمة](https://hossamaly.com/ar/tools/leave-eos-calculator.html)
+- [Qatar end of service calculator](https://hossamaly.com/en/tools/end-of-service-calculator.html)
+- [حاسبة نهاية الخدمة في قطر](https://hossamaly.com/ar/tools/end-of-service-calculator.html)
+- [Qatar leave settlement calculator](https://hossamaly.com/en/tools/leave-eos-calculator.html)
+- [حاسبة تسوية الإجازة](https://hossamaly.com/ar/tools/leave-eos-calculator.html)
 Manual browser-only estimates. No file uploads, employee database or saved inputs.
 
 ## Interactive resources

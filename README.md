@@ -6,7 +6,7 @@
 
 The site is served from the root of the custom domain set in `CNAME`. Internal links start at `/`, not `/CV/`. GitHub redirects the old `hossam-ali-hr.github.io/CV/` addresses.
 All canonical URLs, language alternatives, social metadata, structured data, sitemap links,
-asset paths and navigation links include the repository subpath.
+asset paths and navigation links use this domain.
 
 ## Profile image
 
@@ -170,3 +170,7 @@ items excluded in the on-page scope still require separate review.
 
 - `assets/images/social-en.jpg` and `social-ar.jpg` are the link preview images.
 - `7c1e5b0d9a4f4d2c8e63b1f0a27d95ce.txt` is a public IndexNow key. It lets Bing accept update notices for the site. Keep the file name and its content the same.
+
+## End-of-service calculator
+
+`tools/end-of-service-calculator.html` uses `assets/js/eos-core.js` (arithmetic) and `assets/js/eos.js` (page). Run `node scripts/check_eos.cjs` after changing either one. `leave-eos-calculator.html` keeps its address and now covers leave settlements only.

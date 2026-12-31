@@ -4,8 +4,8 @@
   const form=document.getElementById('entitlements-form');if(!form||!window.HRCalculator)return;
   const ar=document.documentElement.lang==='ar',t=(en,arabic)=>ar?arabic:en,el=id=>document.getElementById(id);
   const content=el('results-content'),error=el('calc-error');
-  const money=n=>new Intl.NumberFormat(ar?'ar-QA':'en-QA',{style:'currency',currency:'QAR',maximumFractionDigits:2}).format(n);
-  const num=n=>new Intl.NumberFormat(ar?'ar-QA':'en-QA',{maximumFractionDigits:4}).format(n);
+  const money=n=>(ar?new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+' ر.ق':'QAR '+new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n));
+  const num=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:4}).format(n);
   const days=n=>num(n)+t(' days',' يوم');
   const empty=t('Enter the essentials above, then calculate to see your settlement.','أدخل البيانات الأساسية بالأعلى، ثم اضغط احسب لعرض كشف المستحقات.');
   const messages={
@@ -21,7 +21,7 @@
   };
   const printRoot=el('calculator-print');let lastResult=null,originalTitle=document.title;
   const selectedMode=()=>form.querySelector('input[name="calculationMode"]:checked').value;
-  const date=s=>new Intl.DateTimeFormat(ar?'ar-QA':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(s+'T00:00:00Z'));
+  const date=s=>new Intl.DateTimeFormat(ar?'ar-QA-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(s+'T00:00:00Z'));
   function node(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;}
   function showField(id,show){el(id).closest('.calc-field').hidden=!show;}
   function showCheck(id,show){el(id).closest('.calc-check').hidden=!show;}
@@ -132,7 +132,7 @@
   function preparePrint() {
     if(!lastResult)return;const r=lastResult,d=r.inputs,leave=d.calculationMode==='leave';printRoot.replaceChildren();
     printRoot.append(node('p',t('Hossam Ali · HR tools · Qatar','حسام علي · أدوات الموارد البشرية · قطر'),'calc-print-brand'),node('h1',leave?t('Leave settlement','كشف تسوية الإجازة'):t('End-of-service settlement','كشف تسوية نهاية الخدمة')));
-    printRoot.append(node('p',t('Prepared: ','تاريخ الإعداد: ')+new Intl.DateTimeFormat(ar?'ar-QA':'en-GB',{dateStyle:'long',timeZone:'Asia/Qatar'}).format(new Date()),'calc-help'));
+    printRoot.append(node('p',t('Prepared: ','تاريخ الإعداد: ')+new Intl.DateTimeFormat(ar?'ar-QA-u-nu-latn':'en-GB',{dateStyle:'long',timeZone:'Asia/Qatar'}).format(new Date()),'calc-help'));
     const dl=node('dl',undefined,'calc-print-meta');meta(dl,t('Hire date','تاريخ التعيين'),date(d.serviceStart));meta(dl,t('Monthly cash salary','الراتب النقدي الشهري'),money(d.basic+d.housing+d.transport+d.other));meta(dl,leave?t('Leave cycle · departure excluded','دورة الإجازة · دون يوم المغادرة'):t('Leave cycle · final day included','دورة الإجازة · شاملة آخر يوم'),date(r.from)+' – '+date(leave?r.through:d.asOf));
     meta(dl,t('Annual leave days · under / from 5 years','أيام الإجازة السنوية · قبل / من خمس سنوات'),`${num(d.under5)} / ${num(d.after5)}${d.extraDays?' + '+num(d.extraDays):''}`);
     if(!leave){meta(dl,t('EOS days per year on last basic salary','أيام المكافأة لكل سنة على آخر أساسي'),num(d.eosDays));meta(dl,t('Continuous service · final day included','الخدمة المستمرة · شاملة آخر يوم'),days(r.serviceDays)+' ÷ 365');}
