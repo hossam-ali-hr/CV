@@ -165,3 +165,8 @@ items excluded in the on-page scope still require separate review.
 - `assets/js/workforce.js` and `assets/css/workforce.css`: the dashboard. Text follows the page's `lang` attribute.
 - `assets/vendor/xlsx-0.18.5.full.min.js`: SheetJS Community Edition (Apache-2.0), loaded only when a visitor opens a workbook.
 - `assets/templates/HR-Toolkit-Pro.xlsx`: the blank workbook the dashboard can read. Never commit a copy with real employee data; this repository is public.
+
+## Search and sharing
+
+- `assets/images/social-en.jpg` and `social-ar.jpg` are the link preview images.
+- `7c1e5b0d9a4f4d2c8e63b1f0a27d95ce.txt` is a public IndexNow key. It lets Bing accept update notices for pages under `/CV/`. Keep the file name and its content the same.
