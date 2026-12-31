@@ -469,6 +469,7 @@ html[lang="ar"] .site-footer h2.footer-title{letter-spacing:.03em;font-size:.9re
 html[dir="rtl"] .callout{border-radius:var(--radius) 0 0 var(--radius)}
 .callout p{margin:0}
 .prose code{background:#ece9df;padding:.1em .4em;border-radius:4px;font-size:.9em}
+.prose pre code{background:none;padding:0;color:inherit}
 .prose pre{overflow:auto;background:var(--deep-2);color:#dbe7ea;border-radius:var(--radius-lg);padding:1.1rem 1.3rem}
 .article-cta{margin-block-start:2.5rem}
 
