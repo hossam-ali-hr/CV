@@ -156,3 +156,12 @@ Salary amounts are rounded to cents before validating prior payments. Inactive
 EOS cash-ticket controls and unused second-period inputs are ignored. Ordinary
 mode requires a positive basic salary. Special dismissal/pension regimes and
 items excluded in the on-page scope still require separate review.
+
+## Workforce dashboard
+
+`/en/projects/workforce-lab.html` and `/ar/projects/workforce-lab.html` share one script and one stylesheet:
+
+- `assets/js/workforce-data.js`: 490 invented employees. The previews on the home, projects and tools pages use the same data.
+- `assets/js/workforce.js` and `assets/css/workforce.css`: the dashboard. Text follows the page's `lang` attribute.
+- `assets/vendor/xlsx-0.18.5.full.min.js`: SheetJS Community Edition (Apache-2.0), loaded only when a visitor opens a workbook.
+- `assets/templates/HR-Toolkit-Pro.xlsx`: the blank workbook the dashboard can read. Never commit a copy with real employee data; this repository is public.
