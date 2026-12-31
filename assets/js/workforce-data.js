@@ -1,10 +1,10 @@
-/* Fictional workforce used by the dashboard and its previews. Same 490 invented employees on every load. */
+/* Fictional workforce used by the dashboard and its previews. Same 440 invented employees on every load. */
 (()=>{
 'use strict';
 const day=864e5,add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 function sample(){
  let s=20261231;const R=()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0),((s^s>>>14)>>>0)/4294967296),pick=a=>a[R()*a.length|0];
- const asof=new Date(2026,11,31),cos=[['Company A',128],['Company B',96],['Company C',84],['Company D',66],['Company E',52],['Company F',38],['Company G',26]];
+ const asof=new Date(2026,11,31),cos=[['Company A',118],['Company B',92],['Company C',80],['Company D',62],['Company E',50],['Company F',38]];
  const mix=[['Operations','Facilities','Facilities','HR and Admin','Finance'],['Hospitality','Hospitality','Hospitality','Finance','Sales'],['Facilities','Facilities','Operations','IT'],['Sales','Operations','Finance'],['Operations','Sales','IT'],['Hospitality','Sales'],['HR and Admin','Finance','IT']];
  const jobs={Operations:['Driver','Supervisor','Storekeeper'],Facilities:['Technician','Cleaner','Security guard'],Hospitality:['Waiter','Cook','Receptionist'],'HR and Admin':['HR Officer','Admin Assistant'],Finance:['Accountant','Cashier'],Sales:['Sales Executive','Merchandiser'],IT:['IT Technician']};
  const emps=[],leaves=[],docs=[],pay=[],budget={};let n=0;
