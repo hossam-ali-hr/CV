@@ -6,7 +6,7 @@ import json
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = 'https://hossam-ali-hr.github.io/CV/'
+BASE = 'https://hossamaly.com/'
 
 class Page(HTMLParser):
     def __init__(self, text):
@@ -33,8 +33,8 @@ def url(path):
 
 def local(u):
     parts = urlsplit(u)
-    if parts.netloc != urlsplit(BASE).netloc or not parts.path.startswith('/CV/'): return None
-    p = ROOT / unquote(parts.path[len('/CV/'):])
+    if parts.netloc != urlsplit(BASE).netloc or not parts.path.startswith('/'): return None
+    p = ROOT / unquote(parts.path[len('/'):])
     return p / 'index.html' if parts.path.endswith('/') else p
 
 pages = {p: Page(p.read_text()) for p in ROOT.rglob('*.html')}

@@ -67,6 +67,6 @@
 /* Optional discovery controls do not block the page or calculators. */
 if(document.querySelector('.site-header .nav')){
   const discovery=document.createElement('script');
-  discovery.src='/CV/assets/js/explore.js';
+  discovery.src='/assets/js/explore.js';
   document.head.appendChild(discovery);
 }

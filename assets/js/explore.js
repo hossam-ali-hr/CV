@@ -1,7 +1,7 @@
 (() => {
  'use strict';
  const ar=document.documentElement.lang==='ar',t=(a,b)=>ar?a:b;
- const home=ar?'/CV/ar/':'/CV/en/';
+ const home=ar?'/ar/':'/en/';
  const header=document.querySelector('.site-header .nav');
  if(!header)return;
  const icon=(path)=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
@@ -50,7 +50,7 @@
   if(loaded){show();return}
   counter.textContent=t('جارٍ التحميل…','Loading…');
   try{
-   const response=await fetch('/CV/assets/directory.json?v=1');
+   const response=await fetch('/assets/directory.json?v=1');
    if(!response.ok)throw Error();
    items=(await response.json()).map(([path,kind,en,arabic,tags])=>({path,kind,title:t(arabic,en),name:clean(en+' '+arabic),key:clean([en,arabic,path,tags].join(' '))}));
    loaded=true;show();

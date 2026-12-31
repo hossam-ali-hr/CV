@@ -9,19 +9,19 @@
 
 ## Public URL tests
 
-- [ ] `https://hossam-ali-hr.github.io/CV/`
-- [ ] `https://hossam-ali-hr.github.io/CV/en/`
-- [ ] `https://hossam-ali-hr.github.io/CV/ar/`
-- [ ] `https://hossam-ali-hr.github.io/CV/assets/images/profile.webp`
-- [ ] `https://hossam-ali-hr.github.io/CV/manifest.webmanifest`
-- [ ] `https://hossam-ali-hr.github.io/CV/robots.txt`
-- [ ] `https://hossam-ali-hr.github.io/CV/sitemap.xml`
-- [ ] `https://hossam-ali-hr.github.io/CV/llms.txt`
+- [ ] `https://hossamaly.com/`
+- [ ] `https://hossamaly.com/en/`
+- [ ] `https://hossamaly.com/ar/`
+- [ ] `https://hossamaly.com/assets/images/profile.webp`
+- [ ] `https://hossamaly.com/manifest.webmanifest`
+- [ ] `https://hossamaly.com/robots.txt`
+- [ ] `https://hossamaly.com/sitemap.xml`
+- [ ] `https://hossamaly.com/llms.txt`
 
 ## SEO verification
 
 - [ ] Add or verify the site in Google Search Console.
-- [ ] Submit `https://hossam-ali-hr.github.io/CV/sitemap.xml`.
+- [ ] Submit `https://hossamaly.com/sitemap.xml`.
 - [ ] Inspect `/en/` and `/ar/` in URL Inspection.
 - [ ] Validate ProfilePage and Article JSON-LD.
 - [ ] Add the website URL to LinkedIn and other professional profiles.
@@ -34,11 +34,11 @@ local assets and anchors, unique metadata, JSON-LD syntax, reciprocal language
 alternatives and the 24 canonical sitemap URLs. Run `node --check assets/js/main.js`
 when changing navigation behavior.
 
-The repository-level `/CV/robots.txt` is **not** the host's robots policy. Crawlers
-read `https://hossam-ali-hr.github.io/robots.txt` at the host root. Keep the site
+The repository-level `/robots.txt` is **not** the host's robots policy. Crawlers
+read `https://hossamaly.com/robots.txt` at the host root. Keep the site
 crawlable there if a user-site repository supplies that file. Do not assume the
-project file submits the sitemap: submit `/CV/sitemap.xml` in a verified Search
-Console URL-prefix property for `https://hossam-ali-hr.github.io/CV/`.
+project file submits the sitemap: submit `/sitemap.xml` in a verified Search
+Console URL-prefix property for `https://hossamaly.com/`.
 
 After deployment, inspect both profile URLs and a project page. Check the rendered
 HTML, indexability and selected canonical in Search Console. Compare impressions,

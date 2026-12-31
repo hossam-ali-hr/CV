@@ -2,9 +2,9 @@
 
 ## Configured public URL
 
-`https://hossam-ali-hr.github.io/CV/`
+`https://hossamaly.com/`
 
-This package is configured specifically for the GitHub Pages repository path `/CV/`.
+This package is configured specifically for the GitHub Pages repository path `/`.
 All canonical URLs, language alternatives, social metadata, structured data, sitemap links,
 asset paths and navigation links include the repository subpath.
 
@@ -21,17 +21,17 @@ Keep the repository and Pages path capitalization as `CV` because URLs are case-
 
 After pushing the files, verify:
 
-- `https://hossam-ali-hr.github.io/CV/`
-- `https://hossam-ali-hr.github.io/CV/en/`
-- `https://hossam-ali-hr.github.io/CV/ar/`
-- `https://hossam-ali-hr.github.io/CV/sitemap.xml`
-- `https://hossam-ali-hr.github.io/CV/robots.txt`
+- `https://hossamaly.com/`
+- `https://hossamaly.com/en/`
+- `https://hossamaly.com/ar/`
+- `https://hossamaly.com/sitemap.xml`
+- `https://hossamaly.com/robots.txt`
 
 ## Search setup
 
 Submit this sitemap in Google Search Console and Bing Webmaster Tools:
 
-`https://hossam-ali-hr.github.io/CV/sitemap.xml`
+`https://hossamaly.com/sitemap.xml`
 
 The package includes separate Arabic and English URLs, ProfilePage/Article structured data,
 Open Graph metadata, robots.txt, llms.txt and a PWA manifest.
@@ -169,7 +169,7 @@ items excluded in the on-page scope still require separate review.
 ## Search and sharing
 
 - `assets/images/social-en.jpg` and `social-ar.jpg` are the link preview images.
-- `7c1e5b0d9a4f4d2c8e63b1f0a27d95ce.txt` is a public IndexNow key. It lets Bing accept update notices for pages under `/CV/`. Keep the file name and its content the same.
+- `7c1e5b0d9a4f4d2c8e63b1f0a27d95ce.txt` is a public IndexNow key. It lets Bing accept update notices for pages under `/`. Keep the file name and its content the same.
 
 ## End-of-service calculator
 

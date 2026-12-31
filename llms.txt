@@ -3,20 +3,20 @@
 > Hossam Ali is an HR and administration professional in Doha, Qatar, focused on HR operations, workforce analytics, reporting and practical process automation.
 
 ## Primary profiles
-- [English profile](https://hossam-ali-hr.github.io/CV/en/)
-- [Arabic profile](https://hossam-ali-hr.github.io/CV/ar/)
+- [English profile](https://hossamaly.com/en/)
+- [Arabic profile](https://hossamaly.com/ar/)
 
 ## Selected project case studies
-- [Document Expiry Management](https://hossam-ali-hr.github.io/CV/en/projects/document-expiry-management.html)
-- [Salary Certificate Automation](https://hossam-ali-hr.github.io/CV/en/projects/salary-certificate-automation.html)
-- [Workforce and Manpower Dashboard](https://hossam-ali-hr.github.io/CV/en/projects/workforce-dashboard.html)
+- [Document Expiry Management](https://hossamaly.com/en/projects/document-expiry-management.html)
+- [Salary Certificate Automation](https://hossamaly.com/en/projects/salary-certificate-automation.html)
+- [Workforce and Manpower Dashboard](https://hossamaly.com/en/projects/workforce-dashboard.html)
 
 ## Practical guides
-- [Why Every Company Needs an AI Usage Policy](https://hossam-ali-hr.github.io/CV/en/insights/why-every-company-needs-an-ai-usage-policy.html)
-- [How to Design an HR Document Expiry System](https://hossam-ali-hr.github.io/CV/en/insights/how-to-design-hr-document-expiry-system.html)
-- [What Makes an HR Dashboard Useful?](https://hossam-ali-hr.github.io/CV/en/insights/what-makes-an-hr-dashboard-useful.html)
-- [Google Apps Script vs n8n for HR Automation](https://hossam-ali-hr.github.io/CV/en/insights/apps-script-vs-n8n-for-hr-automation.html)
-- [How to Stay Compliant with Qatar Labour Administration](https://hossam-ali-hr.github.io/CV/en/insights/how-to-stay-compliant-with-qatar-labour-administration.html)
+- [Why Every Company Needs an AI Usage Policy](https://hossamaly.com/en/insights/why-every-company-needs-an-ai-usage-policy.html)
+- [How to Design an HR Document Expiry System](https://hossamaly.com/en/insights/how-to-design-hr-document-expiry-system.html)
+- [What Makes an HR Dashboard Useful?](https://hossamaly.com/en/insights/what-makes-an-hr-dashboard-useful.html)
+- [Google Apps Script vs n8n for HR Automation](https://hossamaly.com/en/insights/apps-script-vs-n8n-for-hr-automation.html)
+- [How to Stay Compliant with Qatar Labour Administration](https://hossamaly.com/en/insights/how-to-stay-compliant-with-qatar-labour-administration.html)
 
 ## Contact
 - Email: aly.a.hossam@outlook.com
@@ -26,16 +26,16 @@
 The site does not publish confidential company or employee data.
 
 ## HR tools
-- [Qatar end of service calculator](https://hossam-ali-hr.github.io/CV/en/tools/end-of-service-calculator.html)
-- [حاسبة نهاية الخدمة في قطر](https://hossam-ali-hr.github.io/CV/ar/tools/end-of-service-calculator.html)
-- [Qatar leave settlement calculator](https://hossam-ali-hr.github.io/CV/en/tools/leave-eos-calculator.html)
-- [حاسبة تسوية الإجازة](https://hossam-ali-hr.github.io/CV/ar/tools/leave-eos-calculator.html)
+- [Qatar end of service calculator](https://hossamaly.com/en/tools/end-of-service-calculator.html)
+- [حاسبة نهاية الخدمة في قطر](https://hossamaly.com/ar/tools/end-of-service-calculator.html)
+- [Qatar leave settlement calculator](https://hossamaly.com/en/tools/leave-eos-calculator.html)
+- [حاسبة تسوية الإجازة](https://hossamaly.com/ar/tools/leave-eos-calculator.html)
 Manual browser-only estimates. No file uploads, employee database or saved inputs.
 
 ## Interactive resources
-- [en Workforce demo](https://hossam-ali-hr.github.io/CV/en/projects/workforce-lab.html)
-- [en Templates](https://hossam-ali-hr.github.io/CV/en/tools/templates.html)
-- [en Tools](https://hossam-ali-hr.github.io/CV/en/tools/)
-- [ar Workforce demo](https://hossam-ali-hr.github.io/CV/ar/projects/workforce-lab.html)
-- [ar Templates](https://hossam-ali-hr.github.io/CV/ar/tools/templates.html)
-- [ar Tools](https://hossam-ali-hr.github.io/CV/ar/tools/)
+- [en Workforce demo](https://hossamaly.com/en/projects/workforce-lab.html)
+- [en Templates](https://hossamaly.com/en/tools/templates.html)
+- [en Tools](https://hossamaly.com/en/tools/)
+- [ar Workforce demo](https://hossamaly.com/ar/projects/workforce-lab.html)
+- [ar Templates](https://hossamaly.com/ar/tools/templates.html)
+- [ar Tools](https://hossamaly.com/ar/tools/)
