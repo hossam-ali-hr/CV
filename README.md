@@ -170,3 +170,7 @@ items excluded in the on-page scope still require separate review.
 
 - `assets/images/social-en.jpg` and `social-ar.jpg` are the link preview images.
 - `7c1e5b0d9a4f4d2c8e63b1f0a27d95ce.txt` is a public IndexNow key. It lets Bing accept update notices for pages under `/CV/`. Keep the file name and its content the same.
+
+## End-of-service calculator
+
+`tools/end-of-service-calculator.html` uses `assets/js/eos-core.js` (arithmetic) and `assets/js/eos.js` (page). Run `node scripts/check_eos.cjs` after changing either one. `leave-eos-calculator.html` keeps its address and now covers leave settlements only.
