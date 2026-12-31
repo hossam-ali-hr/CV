@@ -1,0 +1,102 @@
+/* Workforce dashboard. Everything is scoped to .wf so it cannot affect other pages. */
+.wf{--bg:#0c1f2b;--field:#122b3a;--card:#193a4b;--line:#33596b;--ink:#eef4f5;--mute:#a9bec7;--pick:#6fd9c6;--on-pick:#0c1f2b;--mark:#8cc4dc;--hot:#ff9a7a;--warn:#f1c66a;--ok:#6fd9c6;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;color-scheme:dark;overflow-x:clip}
+.wf:fullscreen{overflow-y:auto}
+.wf *{min-width:0}
+.wf [hidden]{display:none!important}
+.wf button,.wf input,.wf select{font:inherit;color:inherit;margin:0}
+.wf button{cursor:pointer}
+.wf :focus-visible{outline:2px solid var(--pick);outline-offset:2px}
+.wf h2,.wf p{margin:0;color:inherit;max-width:none}
+.wf h2{font-family:var(--font-body)}
+.wf li{margin:0}
+@media (prefers-reduced-motion:reduce){.wf *,.wf *::before,.wf *::after{animation:none!important;transition:none!important}}
+.wf .wf-head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;padding:20px clamp(16px,3vw,44px) 12px}
+.wf .wf-head>div:first-child{flex:1 1 380px}
+.wf .wf-title{font-size:clamp(23px,2.6vw,36px);line-height:1.25;font-weight:600;text-wrap:balance}
+.wf #wf-src{color:var(--mute);font-size:13px}
+.wf .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wf .tools button,.wf .tools select,.wf .tools input,.wf .file{min-height:44px;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:0 14px}
+.wf .tools input{font-size:16px;width:190px}
+.wf .tools input::placeholder{color:var(--mute)}
+.wf .tools select{font-size:16px;max-width:190px}
+.wf .file{display:inline-flex;align-items:center;background:var(--pick);color:var(--on-pick);border-color:var(--pick);font-weight:600;cursor:pointer}
+.wf .file:focus-within{outline:2px solid #fff;outline-offset:2px}
+.wf .file input{position:absolute;opacity:0;width:1px;height:1px}
+.wf .find{position:relative}
+.wf #wf-hits{position:absolute;inset-inline:0;top:48px;z-index:9;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;width:270px}
+.wf #wf-hits:empty{display:none}
+.wf #wf-hits button{display:block;width:100%;min-height:44px;text-align:start;border:0;background:none;padding:6px 14px}
+.wf #wf-hits button:hover,.wf #wf-hits button:focus{background:var(--line)}
+.wf #wf-hits small{color:var(--mute);display:block}
+.wf .wf-tabs{display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,44px);border-bottom:1px solid var(--line)}
+.wf .wf-tabs button{flex:none;min-height:46px;border:0;background:none;padding:0 16px;color:var(--mute);border-bottom:3px solid transparent}
+.wf .wf-tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--pick)}
+.wf #wf-msg{margin:12px clamp(16px,3vw,44px) 0;padding:12px 16px;border-radius:12px;background:var(--card)}
+.wf #wf-msg:empty{display:none}
+.wf .wf-main{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.86fr) minmax(0,.8fr) minmax(280px,1.12fr);gap:20px clamp(26px,3.4vw,60px);padding:18px clamp(16px,3vw,44px) 30px;align-items:center;min-height:min(680px,760px)}
+.wf #wf-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;direction:ltr}
+.wf #wf-wires path{fill:none;stroke:var(--line);stroke-width:1.5}
+.wf #wf-wires .on{stroke:var(--pick);stroke-width:2.5}
+.wf #wf-wires .run{stroke:var(--pick);stroke-width:3;stroke-linecap:round;stroke-dasharray:3 42;animation:wf-run 1.6s linear infinite}
+@keyframes wf-run{to{stroke-dashoffset:-90}}
+.wf .dial{position:relative;aspect-ratio:1;width:100%;max-width:600px;justify-self:center}
+.wf .dial canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.wf .core{position:absolute;inset:31%;display:grid;place-content:center;text-align:center;pointer-events:none}
+.wf .core b{white-space:nowrap;font-size:clamp(26px,3vw,46px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.wf .core span{color:var(--mute);font-size:14px;line-height:1.4}
+.wf .col{display:grid;gap:9px;position:relative}
+.wf .node{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:start;width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:9px 14px 11px;animation:wf-in .45s both cubic-bezier(.2,.8,.3,1);animation-delay:calc(var(--i)*55ms);transition:background .2s,border-color .2s}
+@keyframes wf-in{from{opacity:0;transform:translateY(12px)}}
+.wf .node:hover{border-color:var(--pick)}
+.wf .node[aria-pressed=true]{background:var(--pick);color:var(--on-pick);border-color:var(--pick)}
+.wf .node span{grid-column:1/-1;font-size:14px;overflow-wrap:anywhere}
+.wf .node b{font-size:20px;line-height:1.25;font-weight:600;font-variant-numeric:tabular-nums}
+.wf .node em{font-style:normal;font-size:13px;align-self:end}
+.wf .node i,.wf .bar i{display:block;grid-column:1/-1;height:4px;border-radius:4px;background:color-mix(in srgb,currentColor 20%,transparent);overflow:hidden;margin-top:4px}
+.wf .node i::after,.wf .bar i::after{content:"";display:block;height:100%;width:var(--w);border-radius:4px;background:var(--c,var(--mark));animation:wf-grow .9s both cubic-bezier(.2,.8,.3,1)}
+.wf .node[aria-pressed=true] i::after{background:#0b5d53}
+@keyframes wf-grow{from{width:0}}
+.wf #wf-tip{position:fixed;z-index:20;pointer-events:none;background:#ffffff;color:var(--on-pick);border-radius:10px;padding:7px 12px;font-size:13px;max-width:240px;opacity:0;transition:opacity .12s}
+.wf .wf-side{background:var(--field);border-radius:20px;padding:20px;align-self:center;display:flex;flex-direction:column;gap:14px}
+.wf .wf-side h2{font-size:21px;line-height:1.3;font-weight:600}
+.wf .wf-side .big{font-size:38px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.wf .wf-side .sub{color:var(--mute);font-size:14px}
+.wf dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}
+.wf dt{color:var(--mute);font-size:13px}
+.wf dd{margin:0;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.wf .cols{display:flex;gap:4px;height:118px;align-items:stretch}
+.wf .cols div{flex:1;display:grid;grid-template-rows:1fr auto;gap:4px;text-align:center;font-size:12px;color:var(--mute)}
+.wf .cols u{align-self:end;text-decoration:none;background:var(--mark);border-radius:4px 4px 0 0;height:var(--h);min-height:2px;transform-origin:bottom;animation:wf-up .7s both cubic-bezier(.2,.8,.3,1);animation-delay:calc(var(--i)*35ms)}
+.wf .cols div:last-child u.now{background:var(--pick)}
+.wf .cols div:hover u{background:var(--ink)}
+@keyframes wf-up{from{transform:scaleY(0)}}
+.wf .bar{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:14px;margin-bottom:7px}
+.wf .bar b{font-weight:600;font-variant-numeric:tabular-nums}
+.wf .list{max-height:216px;overflow-y:auto;margin:0;padding:0;list-style:none}
+.wf .list li{border-top:1px solid var(--line)}
+.wf .list button{width:100%;min-height:44px;background:none;border:0;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:start;padding:6px 2px;font-size:14px}
+.wf .list button:hover{color:var(--pick)}
+.wf .list small{color:var(--mute);display:block;font-size:13px}
+.wf .list em{font-style:normal;flex:none;font-size:13px}
+.wf .bad{color:var(--hot)}
+.wf .wrn{color:var(--warn)}
+.wf .good{color:var(--ok)}
+.wf .wf-foot{padding:0 clamp(16px,3vw,44px) 28px;color:var(--mute);font-size:13px;max-width:1000px}
+@media(max-width:1080px){
+.wf .wf-main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:0}
+.wf #wf-subs{grid-column:1/-1;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.wf .wf-side{grid-column:1/-1}
+}
+@media(max-width:600px){
+.wf .wf-main{grid-template-columns:minmax(0,1fr)}
+.wf #wf-wires{display:none}
+.wf #wf-kids{grid-template-columns:1fr 1fr}
+.wf .dial{max-width:400px}
+.wf .tools,.wf .find,.wf .tools input{width:100%}
+.wf .tools select,.wf .tools button,.wf .file{flex:1 1 40%;max-width:none;justify-content:center}
+.wf #wf-hits{width:auto}
+}
+.wf>.wf-head,.wf>.wf-tabs,.wf>.wf-main,.wf>.wf-foot{max-width:1640px;margin-inline:auto}
+.wf #wf-foot{padding:0 clamp(16px,3vw,44px) 28px;color:var(--mute);font-size:13px}
+.wf .file{position:relative;overflow:hidden}
+.wf .tools .file input{position:absolute;inset:0;width:1px;height:1px;min-height:0;padding:0;border:0}
