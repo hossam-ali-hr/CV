@@ -4,9 +4,9 @@
 
 `https://hossamaly.com/`
 
-This package is configured specifically for the GitHub Pages repository path `/`.
+The site is served from the root of the custom domain set in `CNAME`. Internal links start at `/`, not `/CV/`. GitHub redirects the old `hossam-ali-hr.github.io/CV/` addresses.
 All canonical URLs, language alternatives, social metadata, structured data, sitemap links,
-asset paths and navigation links include the repository subpath.
+asset paths and navigation links use this domain.
 
 ## Profile image
 
@@ -169,7 +169,7 @@ items excluded in the on-page scope still require separate review.
 ## Search and sharing
 
 - `assets/images/social-en.jpg` and `social-ar.jpg` are the link preview images.
-- `7c1e5b0d9a4f4d2c8e63b1f0a27d95ce.txt` is a public IndexNow key. It lets Bing accept update notices for pages under `/`. Keep the file name and its content the same.
+- `7c1e5b0d9a4f4d2c8e63b1f0a27d95ce.txt` is a public IndexNow key. It lets Bing accept update notices for the site. Keep the file name and its content the same.
 
 ## End-of-service calculator
 

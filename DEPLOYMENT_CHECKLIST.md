@@ -34,11 +34,9 @@ local assets and anchors, unique metadata, JSON-LD syntax, reciprocal language
 alternatives and the 24 canonical sitemap URLs. Run `node --check assets/js/main.js`
 when changing navigation behavior.
 
-The repository-level `/robots.txt` is **not** the host's robots policy. Crawlers
-read `https://hossamaly.com/robots.txt` at the host root. Keep the site
-crawlable there if a user-site repository supplies that file. Do not assume the
-project file submits the sitemap: submit `/sitemap.xml` in a verified Search
-Console URL-prefix property for `https://hossamaly.com/`.
+`robots.txt` is served from the host root, so it is the policy crawlers read.
+Submit `https://hossamaly.com/sitemap.xml` in a verified Search Console property
+for `hossamaly.com`.
 
 After deployment, inspect both profile URLs and a project page. Check the rendered
 HTML, indexability and selected canonical in Search Console. Compare impressions,
