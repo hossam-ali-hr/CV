@@ -29,7 +29,8 @@ root.innerHTML='<div class="cp-control"><div class="cp-actions">'+button('sync',
  '<div id="cp-policy"><h3>'+t('Raise and promotion budget','ميزانية الزيادات والترقيات')+'</h3>'+inputs+
  panel(t('Salary bands · illustrative until calibrated','نطاقات الرواتب · افتراضية حتى المعايرة'),grid(field('base',t('G1 midpoint','منتصف G1'),3500,100,100000)+field('growth',t('Progression %','تدرج المنتصف ٪'),25,1,60,.1)+field('width',t('Margin ± %','الهامش ± ٪'),20,1,50,.1))+'<label>'+t('Pay floor','أرضية الراتب')+'<select id="cp-floor"><option>'+t('None','بدون')+'</option><option>'+t('Minimum','الحد الأدنى')+'</option><option>'+t('Midpoint','منتصف الدرجة')+'</option></select></label><label><input type="checkbox" id="cp-limit"> '+t('Cap at target maximum without cutting existing pay','تطبيق سقف الدرجة دون خفض الراتب الحالي')+'</label><div id="cp-bands"></div>')+'</div></div>'+
  '<div class="cp-actions cp-control">'+button('print',t('Executive report · PDF','تقرير الإدارة · PDF'))+button('download',t('Export scenario · Excel','تصدير السيناريو · Excel'))+button('transfer',dash?t('Send selection to salary analysis ↗','انقل الاختيار لتحليل الرواتب ↗'):t('Send selection to dashboard analysis ↗','انقل الاختيار لتحليل الداشبورد ↗'))+'</div>'+
- '<p id="cp-invalid" role="alert"></p><div id="cp-summary"></div><div class="cp-control" id="cp-lines"></div>'+
+ '<div id="cp-plan"><h3>'+t('Compare two plans','مقارنة خطتين')+'</h3><div class="cp-control"><p>'+t('B uses the same people, promotions, bands, months and budget as A. Only the two rates change. Start by editing B or fitting its general raise to the budget.','البديلة تستخدم نفس الموظفين والترقيات والدرجات والفترة والميزانية. غيّر النسبتين فقط أو احسب نسبة عامة تناسب الميزانية.')+'</p><div id="cp-alt">'+grid(field('altRaise',t('B · General raise %','B · زيادة عامة ٪'),3)+field('altPromo',t('B · Promotion %','B · زيادة الترقية ٪'),10))+'</div></div><div id="cp-compare"></div><div class="cp-control cp-actions">'+button('fit',t('Fit B to budget','اضبط البديلة وفق الميزانية'))+button('swap',t('Swap A and B','بدّل بين الخطتين'))+'</div><p class="cp-control">'+t('The budget tool holds B promotions fixed and finds the highest affordable cost in 0.01% steps up to 100%. For equal costs it selects the lowest rate. Switching plans changes the analysis only.','يثبّت الحساب نسبة ترقية البديلة ويبحث عن أعلى تكلفة ممكنة ضمن الميزانية بخطوة 0.01٪ حتى 100٪. عند تساوي التكلفة يختار أقل نسبة. تبديل الخطتين يغيّر التحليل فقط.')+'</p></div>'+
+ '<p id="cp-invalid"  role="alert"></p><div id="cp-summary"></div><div class="cp-control" id="cp-lines"></div>'+
  panel(t('How the comparisons work','منهجية المقارنة'),'<p>'+t('Basic pay only. Peer gaps use the median of at least three employees with the same company, department, title and grade, including the employee. A gap beyond the threshold calls for review, not a finding of discrimination. Outliers use 1.5 × IQR for groups of five or more. Compression compares adjacent grade medians in each company and department. Overlap compares observed extremes. Small groups are sensitive to individual salaries.','المقارنة على الأساسي فقط. تُحسب الفجوة مقابل وسيط ثلاثة موظفين على الأقل بنفس الشركة والإدارة والمسمى والدرجة، بمن فيهم الموظف. تجاوز العتبة يستدعي المراجعة ولا يثبت تمييزًا. تُرصد القيم الشاذة خارج 1.5 من المدى الربيعي للمجموعات من خمسة أفراد فأكثر. يقارن الانضغاط وسيطي درجتين متجاورتين داخل الشركة والإدارة، ويقارن التداخل أعلى وأدنى الأجور المرصودة. تتأثر العينات الصغيرة براتب فرد واحد.')+'</p>')
 const errors={
  size:t('Maximum workbook size is 20 MB.','الحد الأقصى للملف 20 ميجابايت.'),count:t('Count must be 1–10,000.','العدد من 1 إلى 10,000.'),
@@ -78,6 +79,7 @@ const keys=['base','growth','width','raise','promo','months','budget','threshold
 function load(rows,bench,type,settings=[3500,25,20,5,12,12,0,10,0,0],label=''){
  if(dirty&&!confirm(t('Replace the current scenario and its edits?','استبدال السيناريو وتعديلاته؟')))return
  data=rows;markets=bench;kind=type;sourceName=label;dirty=false;$('error').textContent=''
+ $('altRaise').value=settings[10]??3;$('altPromo').value=settings[11]??10
  keys.forEach((k,i)=>$(k).value=settings[i]);$('floor').selectedIndex=settings[8];$('limit').checked=!!settings[9]
  $('notice').textContent=modes[kind]+(label?' · '+label:'')
  options('company',distinct(rows,'co'),t('All companies','كل الشركات'));setCompany()
@@ -130,8 +132,54 @@ function comparisonRows(a){
  [r.gap<0?t('Inversion','انعكاس'):r.compressed?t('Compression','تقارب'):'',r.overlap?t('Overlap','تداخل'):'',Math.min(r.lo.n,r.hi.n)<3?t('Small group','عينة صغيرة'):''].filter(Boolean).join(' · ')||'—'])
 }
 const compHead=[company,dept,t('Grades','الدرجات'),t('Staff','الأعداد'),t('Medians','الوسيطان'),t('Gap','الفجوة'),t('Review','المراجعة')]
+const compareHead=[t('Period · QAR','الفترة · ريال'),t('A · Active','A · الحالية'),t('B · Alternative','B · البديلة'),t('B − A','B − A')]
+function compareRates(){
+ const area=$('compare')
+ $('swap').disabled=$('fit').disabled=true
+ area.replaceChildren()
+ if(!last)return
+ last.comparison=null
+ $('transfer').disabled=$('download').disabled=$('print').disabled=true
+ if($('alt').querySelector(':invalid')){area.textContent=errors.policy;return}
+ const p=last.policy,q={...p,raise:$('altRaise').valueAsNumber,promo:$('altPromo').valueAsNumber}
+ let a,b,fit
+ try{
+  a=C.breakdown(last.detail,p);b=C.breakdown(last.detail,q);fit=C.fit(last.detail,q)
+ }catch(e){area.textContent=errors.amount;return}
+ const row=(name,x,y,unit=100)=>[name,x/unit,y/unit,(y-x)/unit]
+ const matrix=[
+  row(t('General raises','الزيادات العامة'),a.general,b.general),
+  row(t('Promotions','الترقيات'),a.promotions,b.promotions),
+  row(t('Floor top-ups','استكمال الحد المحدد'),a.floor,b.floor),
+  row(t('Reduction from caps','أثر سقف الدرجة'),0-a.cap,0-b.cap),
+  row(t('Total cost','التكلفة الإجمالية'),a.cost,b.cost),
+  ...(p.budget?[row(t('Budget left','المتبقي من الميزانية'),p.budget-a.cost,p.budget-b.cost)]:[]),
+  row(t('Employees with a raise','المستفيدون'),a.benefit,b.benefit,1),
+  row(t('Still below grade','دون النطاق بعد الخطة'),a.remaining,b.remaining,1),
+  row(t('Above grade after plan','فوق النطاق بعد الخطة'),a.above,b.above,1)]
+ last.comparison={matrix,q}
+ const diff=b.cost-a.cost
+ const verdict=diff===0?t('Equal period cost','نفس تكلفة الفترة'):diff<0?t('B saves QAR ','البديلة توفر بالريال ')+cash(-diff):t('B costs an extra QAR ','تكلفة إضافية للبديلة بالريال ')+cash(diff)
+ const fitText=!fit?t('Enter a period budget to calculate a rate for B.','أدخل ميزانية الفترة لحساب نسبة للخطة البديلة.'):fit.shortfall?t('Even at 0% general raise, B exceeds budget by QAR ','حتى مع زيادة عامة صفرية، تتجاوز البديلة الميزانية بالريال ')+cash(fit.shortfall):fit.fixed?t('Changing the general rate has no effect on cost.','تغيير النسبة العامة لا يؤثر على التكلفة.'):t('Funded general rate for B: ','نسبة الزيادة العامة الممكن تمويلها للبديلة: ')+pct(fit.rate)+t(' · QAR remaining ',' · المتبقي بالريال ')+cash(fit.balance)
+ const rates=t('General / promotion','عامة / ترقية')+' · A '+pct(p.raise)+' / '+pct(p.promo)+' · B '+pct(q.raise)+' / '+pct(q.promo)
+ area.innerHTML='<p class="cp-context">'+esc(scope)+' · '+p.months+t(' months',' شهر')+' · '+t('Budget ','الميزانية ')+(p.budget?cash(p.budget):'—')+' QAR</p><p dir="auto">'+rates+'</p><div class="cp-verdict">'+verdict+'</div>'+table(compareHead,matrix.map(([name,...v])=>[name,...v.map(fmt)]))+'<p id="cp-fitText" role="status">'+fitText+'</p>'
+ $('transfer').disabled=$('download').disabled=$('print').disabled=false
+ $('swap').disabled=false
+ if(fit?.rate!=null){
+  $('fit').disabled=false
+  $('fit').onclick=()=>{$('altRaise').value=fit.rate;dirty=true;compareRates()}
+ }
+}
+$('alt').oninput=()=>{dirty=true;compareRates()}
+$('swap').onclick=()=>{
+ for(const [a,b] of [['raise','altRaise'],['promo','altPromo']]){
+  const tmp=$(a).value;$(a).value=$(b).value;$(b).value=tmp
+ }
+ dirty=true;render()
+}
+
 function render(){
- last=null
+ last=null;compareRates()
  $('summary').replaceChildren();$('lines').replaceChildren();$('bands').replaceChildren()
  $('transfer').disabled=$('download').disabled=$('print').disabled=true
  if(!data.length){$('invalid').textContent=errors.empty;return}
@@ -144,6 +192,7 @@ function render(){
  const {total:v,detail,comparisons}=last
  last.policy=policy
  scope=[modes[kind],sourceName,$('company').selectedOptions[0]?.text,$('dept').selectedOptions[0]?.text].filter(Boolean).join(' · ')
+ compareRates()
  last.stats=[
  [t('Employees','الموظفون'),v.n],[t('Current monthly','الشهري الحالي'),cash(v.now)],[t('Proposed monthly','الشهري المقترح'),cash(v.next)],[t('Budget impact','تكلفة الفترة'),cash(v.cost)],
  [t('Budget remaining','المتبقي من الميزانية'),policy.budget?cash(policy.budget-v.cost):'—'],[t('Promotions','الترقيات'),v.promoted],[t('Unmapped','بلا درجة'),v.missing],[t('Below / above band','دون النطاق / فوقه'),v.below+' / '+v.above],
@@ -165,17 +214,28 @@ function render(){
  $('summary').innerHTML='<h3>'+t('Executive summary · QAR','الملخص التنفيذي · ريال قطري')+'</h3><p>'+esc(scope)+'</p><p>'+last.terms+'</p><div class="cp-kpis">'+last.stats.map(([a,b])=>'<div>'+a+'<bdi>'+b+'</bdi></div>').join('')+'</div><strong>'+plan+'</strong><p>'+note+'</p><h3>'+t('Monthly increase by current grade · staff','الزيادة الشهرية حسب الدرجة الحالية · العدد')+'</h3>'+bars+
  '<h3>'+t('Grade compression and overlap','تقارب الدرجات وتداخل الأجور')+'</h3><p>'+compare+'</p>'+(comparisons.length?table(compHead,comparisonRows(comparisons.slice(0,12))):'')+(comparisons.length>12?'<p>'+t('First 12 pairs. Export Excel for the full list.','أول 12 زوجًا. صدّر Excel للقائمة الكاملة.')+'</p>':'')+
  (references.length?'<p>'+source+' · '+esc(references.join(' · '))+'</p>':'')
- $('lines').innerHTML='<h3>'+t('Review records','مراجعة السجلات')+'</h3>'+grid(select('filter',t('Focus','عرض'))+'<label>'+t('Search ID or job','بحث بالرمز أو المسمى')+'<input type="search" id="cp-find"></label>')+'<div id="cp-body"></div>'
- options('filter',[t('Flagged','تنبيهات'),t('Missing grades','بدون درجة'),t('Peer gaps','فجوات'),t('Outliers','قيم شاذة'),t('Market data','بيانات السوق')],t('All records','كل السجلات'))
+ $('lines').innerHTML='<h3>'+t('Review records','مراجعة السجلات')+'</h3><p>'+t('Select an ID to review the grade or promotion.','اضغط على الرمز لمراجعة الدرجة أو الترقية.')+'</p>'+grid(select('filter',t('Focus','عرض'))+'<label>'+t('Search ID or job','بحث بالرمز أو المسمى')+'<input type="search" id="cp-find"></label>')+'<div id="cp-body"></div>'
+ options('filter',[t('Flagged','تنبيهات'),t('Missing grades','بدون درجة'),t('Peer gaps','فجوات'),t('Outliers','قيم شاذة'),t('Market data','بيانات السوق'),t('Below band after A','دون النطاق بعد A'),t('Above band after A','فوق النطاق بعد A'),t('Promotions','الترقيات')],t('All records','كل السجلات'))
  $('filter').onchange=$('find').oninput=()=>{page=0;lines()}
  page=0;lines()
 }
 function lines(){
  const q=$('find').value.trim().toLowerCase()
- const a=last.detail.filter(r=>[true,flags(r)!=='—',!r.g,r.flagged,r.outlier,r.m][$('filter').selectedIndex]&&[r.id,r.job].join(' ').toLowerCase().includes(q))
+ const a=last.detail.filter(r=>[true,flags(r)!=='—',!r.g,r.flagged,r.outlier,r.m,r.g&&r.next<last.policy.bands[(r.to||r.g)-1][0],r.g&&r.next>last.policy.bands[(r.to||r.g)-1][2],r.to][$('filter').selectedIndex]&&[r.id,r.job].join(' ').toLowerCase().includes(q))
  const start=page*15
  $('body').innerHTML=table(labels,a.slice(start,start+15).map(r=>[r.id,r.job+(r.n>1?' × '+r.n:''),code(r.g)+(r.to?' → '+code(r.to):''),cash(r.b),pct(r.gap),pct(r.ratio),cash(r.next),flags(r)]))+
  '<div class="cp-actions">'+button('prev',t('Previous','السابق'))+(a.length?start+1:0)+'–'+Math.min(start+15,a.length)+' / '+a.length+button('next',t('Next','التالي'))+'</div>'
+ $('body').querySelectorAll('tbody tr').forEach((tr,i)=>{
+  const r=a[start+i],cell=tr.cells[0],b=document.createElement('button')
+  b.type='button';b.textContent=r.id;b.className='cp-edit'
+  b.setAttribute('aria-label',t('Review assignment ','راجع الدرجة ')+r.id)
+  b.onclick=()=>{
+   $('job').value=r.job;setJob();$('person').value=r.id;setPerson()
+   $('job').closest('details').open=true
+   $('grade').focus();$('grade').scrollIntoView({block:'center'})
+  }
+  cell.replaceChildren(b)
+ })
  $('prev').disabled=!page;$('next').disabled=start+15>=a.length
  $('prev').onclick=()=>{page--;lines()};$('next').onclick=()=>{page++;lines()}
 }
@@ -224,7 +284,12 @@ $('download').onclick=guard(async()=>{
  sheet(X,wb,'Summary',[[t('Scope','النطاق'),scope],[t('Policy','السياسة'),last.terms],...last.stats])
  sheet(X,wb,'Employees',[head,...detail.map(r=>[r.id,r.co,r.dept,r.job,r.b/100,r.a/100,r.g?code(r.g):'',r.to?code(r.to):'',r.n])])
  sheet(X,wb,'Market',[marketHead,...[...new Set(detail.map(r=>r.m).filter(Boolean))].map(m=>[m.job,...m.v.map(v=>v/100),m.source])])
- sheet(X,wb,'Scenario',[C.fields,[...keys.map(k=>$(k).valueAsNumber),policy.floor,Number(policy.limit)]])
+ const alt=last.comparison
+ sheet(X,wb,'Scenario',[[...C.fields,...(alt?['B raise %','B promotion %']:[])],[...keys.map(k=>$(k).valueAsNumber),policy.floor,Number(policy.limit),...(alt?[alt.q.raise,alt.q.promo]:[])]])
+ if(alt)sheet(X,wb,'Plan comparison',[compareHead,...alt.matrix,
+  [t('Raise %','الزيادة ٪'),policy.raise,alt.q.raise],
+  [t('Promotion %','الترقية ٪'),policy.promo,alt.q.promo],
+  [t('Months','الشهور'),policy.months,policy.months]])
  sheet(X,wb,'Analysis',[['ID','Current grade','New grade','Peer count','Peer median','Gap %','Basic / P50 %','New basic','Monthly delta','Period delta','Review'],...detail.map(r=>[r.id,code(r.g),code(r.to||r.g),r.peer?.n??0,r.peer?.n>=3?r.peer.mid/100:null,r.gap,r.ratio,r.next/100,r.change/100,r.change*policy.months/100,flags(r)])])
  sheet(X,wb,'Grades',[['Grade','Min','Mid','Max'],...policy.bands.map((a,i)=>[code(i+1),...a.map(v=>v/100)])])
  sheet(X,wb,'Compression',[compHead,...comparisonRows(comparisons)])
@@ -244,7 +309,7 @@ const lang=ar?'ar':'en'
 const other='/'+lang+(dash?'/tools/salary-scale.html':'/projects/workforce-lab.html')
 $('transfer').onclick=()=>{
  if(!last)return
- const settings=[...keys.map(k=>$(k).valueAsNumber),last.policy.floor,Number(last.policy.limit)]
+ const settings=[...keys.map(k=>$(k).valueAsNumber),last.policy.floor,Number(last.policy.limit),...(last.comparison?[last.comparison.q.raise,last.comparison.q.promo]:[])]
  const rows=last.detail.map(({id,job,co,dept,g,to,b,a,n})=>({id,job,co,dept,g,to,basic:b/100,allow:a/100,n}))
  const refs=[...new Set(last.detail.map(r=>r.m).filter(Boolean))]
  const dest=window.open(other+'?snapshot=1#comp','_blank')

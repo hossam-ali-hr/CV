@@ -52,6 +52,59 @@ function summary(rows){
  function q(frac){const t=(n-1)*frac,i=Math.floor(t);return at(i)+(at(Math.ceil(t))-at(i))*(t-i)}
  return {n,low:sorted[0].b,high:sorted.at(-1).b,mid:q(.5),q1:q(.25),q3:q(.75)}
 }
+// Use exactly the same cents rounding for budgeting, reporting and rate fitting.
+function award(r,p,rate){
+ const dest=p.bands[(r.to||r.g)-1]
+ const raw=Math.round(r.b*(10000+Math.round(rate*100))/10000)
+ const next=Math.max(r.b,Math.min(p.limit&&dest?dest[2]:Infinity,Math.max(raw,p.floor&&dest?dest[p.floor===2?1:0]:0)))
+ return next
+}
+function breakdown(rows,p){
+ const out={general:0,promotions:0,floor:0,cap:0,cost:0,remaining:0,above:0,benefit:0}
+ for(const r of rows){
+  const rate=r.to?p.promo:p.raise
+  const next=award(r,p,rate)
+  const raw=Math.round(r.b*(10000+Math.round(rate*100))/10000)
+  const units=r.n*p.months
+  out[r.to?'promotions':'general']+=(raw-r.b)*units
+  out.floor+=Math.max(next-raw,0)*units
+  out.cap+=Math.max(raw-next,0)*units
+  const band=p.bands[(r.to||r.g)-1]
+  if(band&&next<band[0])out.remaining+=r.n
+  if(band&&next>band[2])out.above+=r.n
+  if(next>r.b)out.benefit+=r.n
+  out.cost+=(next-r.b)*units
+ }
+ check([out.cost,out.general,out.promotions,out.floor,out.cap].every(Number.isSafeInteger),'amount')
+ return out
+}
+function fit(rows,p){
+ if(!p.budget)return null
+ const cost=bp=>{
+  let total=0
+  for(const r of rows)total+=(award(r,p,r.to?p.promo:bp/100)-r.b)*r.n*p.months
+  return total
+ }
+ const minimum=cost(0)
+ if(minimum>p.budget)return {shortfall:minimum-p.budget}
+ const max=cost(10000)
+ if(max===minimum)return {fixed:true}
+ let lo=0,hi=10000
+ while(lo<hi){
+  const mid=Math.ceil((lo+hi)/2)
+  if(cost(mid)<=p.budget)lo=mid
+  else hi=mid-1
+ }
+ // When caps bind, show the smallest percentage giving the same funded total.
+ const funded=cost(lo)
+ let left=0,right=lo
+ while(left<right){
+  const mid=Math.floor((left+right)/2)
+  if(cost(mid)<funded)left=mid+1
+  else right=mid
+ }
+ return {rate:left/100,cost:funded,balance:p.budget-funded}
+}
 function analyze(rows,policy,markets=new Map()){
  const {bands,raise,promo,months,floor,threshold,limit}=policy
  check(bands.length===8&&[raise,promo,threshold].every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&Number.isInteger(months)&&months>=1&&months<=12,'policy')
@@ -70,8 +123,7 @@ function analyze(rows,policy,markets=new Map()){
   const p=peers.get(key(r.co,r.dept,r.job,r.g)),m=markets.get(key(r.job)),g=r.to||r.g
   const band=bands[r.g-1],dest=bands[g-1]
   const rate=r.to?promo:raise
-  const raw=Math.round(r.b*(10000+Math.round(rate*100))/10000)
-  const next=Math.max(r.b,Math.min(limit&&dest?dest[2]:Infinity,Math.max(raw,floor&&dest?dest[floor===2?1:0]:0)))
+  const next=award(r,policy,rate)
   const gap=p&&p.n>=3?100*(r.b/p.mid-1):null
   const flagged=gap!==null&&Math.abs(gap)>threshold+1e-9
   const outlier=p&&p.n>=5&&(r.b<p.q1-1.5*(p.q3-p.q1)||r.b>p.q3+1.5*(p.q3-p.q1))
@@ -132,11 +184,17 @@ function importData(X,wb){
    return head?.[i]===fields[i]&&Number.isFinite(v)&&v>=min&&v<=max&&Math.abs(v*unit-Math.round(v*unit))<.00001
   }),'policy')
   settings=values.slice(0,10)
+  if(head[10]==='B raise %'&&head[11]==='B promotion %'){
+   for(const v of [values[10],values[11]]){
+    check(Number.isFinite(v)&&v>=0&&v<=100&&Math.abs(v*100-Math.round(v*100))<.00001,'policy')
+    settings.push(v)
+   }
+  }
  }
  return {rows:validate(rows),markets,settings}
 }
 const fields=['G1 midpoint','Progression %','Margin %','Raise %','Promotion %','Months','Budget QAR','Threshold %','Floor 0/1/2','Cap 0/1']
-const api={fields,key,validate,market,bands,summary,analyze,importData}
+const api={breakdown,fit,fields,key,validate,market,bands,summary,analyze,importData}
 if(typeof module==='object'&&module.exports)module.exports=api
 else root.CompCore=api
 })(globalThis)

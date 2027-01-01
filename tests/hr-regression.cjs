@@ -58,3 +58,30 @@ for(const lang of ['ar','en'])for(const page of ['tools/salary-scale','projects/
  for(const name of ['comp-core.js','comp.js','comp.css','id="comp-root"'])assert(s.includes(name),page+' missing '+name)
 }
 console.log('Compensation, Excel import and bilingual entry points passed')
+// Compare the rate search with a complete independent grid, including caps.
+for(const floor of [0,1,2])for(const limit of [false,true]){
+ const p={...policy,limit,floor,months:7}
+ const costs=Array.from({length:10001},(_,i)=>cases.reduce((sum,r)=>{
+  const band=p.bands[(r.to||r.g)-1],base=100*r.basic
+  const raw=Math.round(base*(10000+(r.to?1200:i))/10000)
+  const target=Math.max(raw,floor?band[floor-1]:0)
+  return sum+7*Math.max(0,Math.min(target,limit?band[2]:Infinity)-base)
+ },0))
+ for(const budget of [1,costs[0],costs[478]+1,costs[6571]-1,costs[10000]+200]){
+  const fit=C.fit(salaries,{...p,budget})
+  if(budget<costs[0])assert.equal(fit.shortfall,costs[0]-budget)
+  else if(costs[0]===costs.at(-1))assert(fit.fixed)
+  else{
+   const best=costs.findLast(v=>v<=budget)
+   assert.equal(fit.rate,costs.indexOf(best)/100)
+   assert.equal(fit.balance,budget-best)
+   assert.equal(C.analyze(salaries,{...p,raise:fit.rate}).total.cost,best)
+  }
+ }
+ const parts=C.breakdown(salaries,p)
+ assert.equal(parts.general+parts.promotions+parts.floor-parts.cap,parts.cost)
+ assert.equal(parts.cost,C.analyze(salaries,p).total.cost)
+}
+assert.equal(C.fit(salaries,{...policy,budget:0}),null)
+assert(C.fit(C.validate([{...row,to:3}]),{...policy,budget:1000000}).fixed)
+console.log('Budget comparison passed against exhaustive rate search')

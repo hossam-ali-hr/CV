@@ -41,3 +41,23 @@ body.cp-print #comp th,body.cp-print #comp td{padding:.2rem;white-space:normal;o
 body.cp-print #comp .cp-bar b{print-color-adjust:exact}
 body.cp-print #comp tr{break-inside:avoid}
 }
+#comp #cp-plan{background:white;border:1px solid #c4dcd6;border-radius:16px;padding:clamp(.8rem,2vw,1.4rem);margin-block:1.2rem}
+#comp .cp-verdict{padding:.85rem 1rem;border-radius:12px 12px 0 0;background:#103546;color:#9dedda;font-weight:700}
+#comp #cp-compare table{font-variant-numeric:tabular-nums}
+#comp #cp-compare td:not(:first-child){direction:ltr;text-align:center}
+#comp #cp-compare th:not(:first-child){text-align:center}
+#comp #cp-compare tr:nth-child(5){background:#e2f4ee;font-weight:bold}
+#comp #cp-fitText{font-weight:700;color:#115b52}
+#comp .cp-edit{padding:.35rem .6rem;border-radius:6px;font-size:.85rem}
+#comp #cp-swap{background:#153649}
+@media(max-width:580px){
+ #comp #cp-compare table{font-size:.76rem;white-space:normal}
+ #comp #cp-compare td,#comp #cp-compare th{padding:.45rem .22rem}
+ #comp #cp-compare td:not(:first-child){white-space:nowrap}
+}
+@media print{
+body.cp-print #comp #cp-plan{break-before:page;break-inside:avoid;padding:.4rem;border:0}
+body.cp-print #comp .cp-verdict{background:white;color:#123645;padding:.45rem}
+body.cp-print #comp-root{display:flex;flex-direction:column}
+body.cp-print #comp #cp-plan{order:2}
+}
