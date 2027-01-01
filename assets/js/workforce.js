@@ -206,8 +206,7 @@ function go(first){who=null;build();if(first!==false)path=[];else path=path.filt
  }
 }
 function chrome(){
- const other=document.querySelector('.site-header .language-link');if(other)other.href=other.href.split('?')[0]+'?tab='+tab;
- if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+'?tab='+tab+location.hash);
+ syncView()
  $('tabs').innerHTML=TABS.map(([k,a,e])=>`<button role="tab" id="wf-t-${k}" data-t="${k}" aria-selected="${k===tab}">${L(a,e)}</button>`).join('');
  const cs=[...new Set(D.emps.map(e=>e.co))].filter(Boolean).sort();$('co').innerHTML=`<option value="">${L('كل الشركات','All companies')}</option>`+cs.map(c=>`<option ${c===co?'selected':''} value="${esc(c)}">${esc(c)}</option>`).join('');$('co').setAttribute('aria-label',L('الشركة','Company'));
  $('q').placeholder=L('ابحث باسم أو رقم','Search name or ID');$('q').setAttribute('aria-label',$('q').placeholder);
@@ -217,7 +216,7 @@ function chrome(){
 }
 const stop=()=>{if(touring){clearInterval(touring);touring=0;chrome()}};
 function step(){const K=M.root.kids,i=K.findIndex(n=>n.k===path[0]);if(i<K.length-1&&i<3){path=[K[i+1].k];who=null;paint()}else{tab=TABS[(TABS.findIndex(t=>t[0]===tab)+1)%TABS.length][0];go()}}
-$('tour').onclick=()=>{if(touring)return stop();touring=setInterval(step,3200);chrome();step()};
+$('tour').onclick=()=>{if(touring)return stop();if(!isMetric(view))navigate('people');touring=setInterval(step,3200);chrome();step()};
 addEventListener('pointerdown',e=>{if(!e.target.closest('#wf-tour'))stop();if(!e.target.closest('.find'))$('hits').innerHTML=''});
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;go();$('t-'+tab).focus()}};
 $('tabs').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;const i=TABS.findIndex(t=>t[0]===tab),n=(i+d*(lang==='ar'?-1:1)+TABS.length)%TABS.length;tab=TABS[n][0];go();$('t-'+tab).focus()};
@@ -242,14 +241,14 @@ $('q').oninput=e=>{const s=e.target.value.trim().toLowerCase();$('hits').innerHT
 $('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('[data-e]')?.click();if(e.key==='Escape')$('hits').innerHTML=''};
 $('hits').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const id=b.dataset.e;if(co&&M.byId.get(id).co!==co){co='';go()}who=id;$('hits').innerHTML='';$('q').value='';paint()};
 const readBook=(buf)=>new Promise((resolve,reject)=>{
- const w=new Worker('/assets/js/workforce.js?v=suite5')
+ const w=new Worker('/assets/js/workforce.js?v=suite6')
  const finish=(d)=>{w.terminate();d.result?resolve(d.result):reject(Error(d.error||'lib'))}
  w.onmessage=e=>finish(e.data);w.onerror=()=>finish({})
  w.postMessage({buf,ar:lang==='ar'},[buf])
 })
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const say=(a,b)=>$('msg').textContent=L(a,b);say('جارٍ قراءة الملف، قد يستغرق ذلك عدة ثوانٍ…','Reading the file, this can take a few seconds…');
  e.target.disabled=true
- try{const d=await readBook(await f.arrayBuffer());dept=compare='';period=11;d.file=f.name;stop();prior=null;$('priorstatus').textContent='';D=d;co='';tab='people';$('q').value='';$('hits').replaceChildren();$('msg').textContent='';go()}
+ try{const d=await readBook(await f.arrayBuffer());dept=compare='';period=11;d.file=f.name;stop();prior=null;$('priorstatus').textContent='';D=d;co='';view='overview';tab='people';$('q').value='';$('hits').replaceChildren();$('msg').textContent='';go()}
  catch(x){const m=String(x.message||x);if(m==='missing')say('راجع الشركة وتواريخ انتهاء المستندات.','Check company names and document expiry dates.');else if(m==='duplicate')say('رقم موظف مكرر في سجل الموظفين أو المستحقات أو مسير الرواتب. لم يتم استيراد الملف.','Duplicate employee ID in Employees, Entitlements or Payroll Run. Import cancelled.');else if(m==='pay')say('راجع أرقام الموظفين والشركات ومطابقة صافي الراتب مع بنوده. لم يتم استيراد الملف.','Check payroll IDs, companies and net pay against the components. Import cancelled.');else if(m==='empty')say('لا يوجد موظفون في الملف. أضفهم في تبويب Employees واحفظ، ثم افتحه مجددًا.','No employees in this file. Add them in the Employees sheet, save, then open it again.');else if(m==='calc')say('لا توجد نتائج محفوظة للمعادلات. افتح الملف في Excel واحفظه، ثم أعد المحاولة.','The formulas have no saved results. Open the file in Excel, save it, then try again.');else if(/password|encrypt/i.test(m))say('الملف محمي بكلمة مرور للفتح. احفظ نسخة بدونها ثم أعد المحاولة.','This file needs a password to open. Save a copy without it, then try again.');else if(m==='lib')say('تعذّر تحميل قارئ Excel. تحقق من الاتصال ثم أعد المحاولة.','The Excel reader did not load. Check your connection and try again.');else say('الملف ليس بصيغة HR Toolkit. اختر HR-Toolkit-Pro.xlsx بعد حفظه.','This is not an HR Toolkit file. Choose HR-Toolkit-Pro.xlsx after saving it.')}
  e.target.disabled=false;e.target.value=''};
 // Document follow-up uses the same node as the dial, including category drill-down.
@@ -297,7 +296,7 @@ theme()
 $('theme').onclick=()=>{root.classList.toggle('day');theme()}
 $('pdf').onclick=()=>{stop();document.body.classList.add('suite-print');window.print()}
 addEventListener('afterprint',()=>document.body.classList.remove('suite-print'))
-$('reset').onclick=()=>{co=dept=compare='';period=11;tab='people';go()}
+$('reset').onclick=()=>{co=dept=compare='';period=11;go()}
 $('co').onchange=e=>{co=e.target.value;dept=compare='';go()};
 $('dept').onchange=e=>{dept=e.target.value;go()}
 $('compare').onchange=e=>{compare=e.target.value;overview()}
@@ -308,9 +307,9 @@ $('sort').onclick=e=>{
 }
 $('kpis').onclick=e=>{
  const b=e.target.closest('[data-tab]');if(!b)return
- tab=b.dataset.tab;go()
+ navigate(b.dataset.tab)
  if(tab==='docs'&&M.root.kids.some(k=>k.k==='Expired')){path=['Expired'];paint()}
- $('t-'+tab).focus({preventScroll:true});$('tabs').scrollIntoView({block:'start'})
+ $('t-'+tab).focus({preventScroll:true})
 }
 $('analysis').onclick=e=>{
  const b=e.target.closest('[data-month]')
@@ -383,8 +382,8 @@ function overview(){
 // Store only the payroll fields needed for the selected comparison.
 let prior=null,revision=0
 $('analysis').insertAdjacentHTML('afterend',`
-<details id="wf-insights" open>
-<summary>${L('تحليل الرواتب وتوقع المغادرات','Payroll changes & exit outlook')}</summary>
+<div id="wf-insights">
+<strong hidden>${L('تحليل الرواتب وتوقع المغادرات','Payroll changes & exit outlook')}</strong>
 <div class="ins-grid">
 <div><strong>${L('مقارنة صافي الرواتب','Net payroll comparison')} · QAR</strong>
 <div id="wf-variance"></div>
@@ -397,7 +396,7 @@ $('analysis').insertAdjacentHTML('afterend',`
 <div class="ins-brief"><strong>${L('موجز للإدارة','Management brief')}</strong>
 <p id="wf-brief"></p><button id="wf-ai">${L('صياغة بالذكاء الاصطناعي على الجهاز','Draft with on-device AI')}</button>
 <p role="status" id="wf-draft"></p></div>
-</details>`)
+</div>`)
 const monthID=d=>d&&Number.isFinite(+d)?d.getFullYear()*12+d.getMonth():null
 const monthText=d=>mon(d)+' '+d.getFullYear()
 $('loadprior').onclick=()=>$(D.sample?'file':'prior').click()
@@ -449,6 +448,7 @@ function outlook(a){
 }
 function reporting(a){
  const version=++revision
+ $('insights').open=true
  const f=outlook(a),forecast=$('forecast'),variance=$('variance')
  const lines=[L(`خلال 12 شهرًا انضم ${a.hires} وغادر ${a.exits}.`,`In 12 months, ${a.hires} joined and ${a.exits} left.`)]
  const facts={active:a.active.length,hires12m:a.hires,exits12m:a.exits}
@@ -503,6 +503,75 @@ function reporting(a){
  }
 }
 
-const start=s=>{D=WorkforceSample.create();if(TABS.some(t=>t[0]===s))tab=s;go();const ro=new ResizeObserver(size);ro.observe(cv);ro.observe($('main'));schedule(true);document.fonts?.ready.then(wires)};
+// Switch workspaces without reloading the workbook or the compensation scenario.
+const spaces=[
+ ['overview','الملخص التنفيذي','Executive overview'],
+ ...TABS,
+ ['forecast','التوقعات والمقارنة','Forecast & trends'],
+ ['comp','الأجور والترقيات','Compensation'],
+ ['cp-horizon','خطة ٣ سنوات','Three-year plan'],
+ ['report','تقرير الإدارة','Management report']
+]
+const shell=document.createElement('div'),nav=document.createElement('nav'),comp=document.getElementById('comp')
+shell.id='suite-shell'
+nav.id='suite-menu'
+nav.setAttribute('aria-label',L('واجهات لوحة القوى العاملة','Dashboard sections'))
+root.before(shell)
+shell.append(nav,root,comp)
+const currentKey=()=>location.hash.slice(1)
+const exists=k=>spaces.some(x=>x[0]===k)
+const isMetric=k=>TABS.some(x=>x[0]===k)
+let view=exists(currentKey())?currentKey():isMetric(new URLSearchParams(location.search).get('tab'))?new URLSearchParams(location.search).get('tab'):'overview'
+const links=spaces.map(([k,a,e])=>`<a href="#${k}" data-space="${k}">${L(a,e)}</a>`).join('')
+nav.innerHTML=`<strong>${L('مساحة العمل','Workspace')}</strong>${links}<a href="/${lang}/tools/salary-scale.html" target="_blank" rel="noopener">${L('هيكل الرواتب','Salary structure')} ↗</a>`
+const jump=document.createElement('select')
+jump.setAttribute('aria-label',nav.getAttribute('aria-label'))
+jump.innerHTML=spaces.map(([k,a,e])=>`<option value="${k}">${L(a,e)}</option>`).join('')+`<option value="salary">${L('هيكل الرواتب','Salary structure')} ↗</option>`
+nav.prepend(jump)
+jump.onchange=()=>{if(jump.value==='salary'){jump.value=view;nav.lastElementChild.click()}else navigate(jump.value)}
+nav.onclick=e=>{if(e.target.dataset.space&&!e.ctrlKey&&!e.metaKey){e.preventDefault();navigate(e.target.dataset.space)}}
+$('summary').querySelector('.suite-nav').addEventListener('click',e=>{
+ const item=e.target.closest('a')
+ if(!item||!item.hash)return
+ e.preventDefault();navigate(item.hash==='#wf-tabs'?'people':item.hash.slice(1))
+})
+const additional=document.createElement('button')
+additional.textContent=L('التوقعات والمقارنة','Forecast & trends')
+additional.onclick=()=>navigate('forecast')
+$('arrange').before(additional)
+const fileLabel=root.querySelector('.file')
+$('co').before(fileLabel)
+const title=$('summary').querySelector('h2')
+const compact=document.createElement('button')
+compact.id='wf-home'
+compact.textContent=L('الملخص التنفيذي','Overview')
+compact.onclick=()=>navigate('overview')
+$('theme').before(compact)
+function syncView(){
+ const detail=isMetric(view)
+ if(detail)view=tab
+ shell.dataset.view=view
+ shell.dataset.detail=String(detail)
+ shell.dataset.planning=String(['comp','cp-horizon'].includes(view))
+ jump.value=view
+ title.textContent=L(...spaces.find(s=>s[0]===view).slice(1))
+ nav.querySelectorAll('[data-space]').forEach(el=>el.setAttribute('aria-current',el.dataset.space===view?'page':'false'))
+ const link=document.querySelector('.site-header .language-link')
+ if(link)link.href=link.href.split('?')[0].split('#')[0]+'#'+view
+ if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+(detail?'?tab='+tab:'')+'#'+view)
+}
+function navigate(k,push=true){
+ if(!exists(k))return
+ stop()
+ if(full()&&['comp','cp-horizon'].includes(k))document.exitFullscreen().catch(()=>{})
+ if(push&&view!==k)history.pushState(null,'',location.pathname+'#'+k)
+ view=k
+ if(isMetric(k))tab=k
+ go()
+ shell.scrollIntoView({block:'start',behavior:'instant'})
+}
+window.addEventListener('popstate',()=>navigate(exists(currentKey())?currentKey():'overview',false))
+
+const start=s=>{D=WorkforceSample.create();if(isMetric(view))tab=view;go();const ro=new ResizeObserver(size);ro.observe(cv);ro.observe($('main'));schedule(true);document.fonts?.ready.then(wires)};
 start(new URLSearchParams(location.search).get('tab'));
 })();

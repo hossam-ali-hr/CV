@@ -40,7 +40,7 @@
 <div class="container">
 <p class="eyebrow">Case study</p>
 <h1>Document Expiry Management System</h1>
-<p class="lead">A practical architecture for tracking employee and company documents, assigning ownership and sending controlled reminders.</p>
+<p class="lead">A practical architecture for tracking employee and company documents, assigning ownership and sending controlled reminders.</p><p>Try the renewal process with fictional data. Choose a company and review expired documents and their owners.</p><p><a class="button" href="/en/projects/workforce-lab.html?tab=docs#docs">Explore documents</a> <a class="button secondary" href="#evaluation">Measure before and after</a></p>
 <div class="page-meta"><span>Last updated: 20 October 2026</span><span>Hossam Ali</span></div>
 </div>
 </header>
@@ -76,7 +76,8 @@
 <ul><li>Assign a document owner and an escalation contact before enabling reminders.</li><li>Treat a missing expiry date as a data-quality exception, not as a valid document.</li><li>Test renewal, duplicate import, owner absence and notification failure before rollout.</li></ul>
 <h2 id="evaluation">How to evaluate the workflow</h2>
 <p>Track records without an owner, overdue renewals, duplicate reminders and time from reminder to recorded action. Compare the same measures before and after a pilot; no measured improvement is claimed here.</p>
-<h2 id="sec-7">Next step</h2>
+<form id="renewal-check" style="padding:1rem;background:#edf6f5;color:#16363e;border-radius:14px">
+ <p>Use equal periods and the same definition of overdue. Enter renewals due and overdue in each period. Figures stay in this page and are not saved.</p><label style="display:block;margin:.6rem 0">Due before <input style="max-width:100%;width:8rem;padding:.4rem" type="number" required min="1" step="1" max="100000000" /></label><label style="display:block;margin:.6rem 0">Overdue before <input style="max-width:100%;width:8rem;padding:.4rem" type="number" required min="0" step="1" max="100000000" /></label><label style="display:block;margin:.6rem 0">Due after <input style="max-width:100%;width:8rem;padding:.4rem" type="number" required min="1" step="1" max="100000000" /></label><label style="display:block;margin:.6rem 0">Overdue after <input style="max-width:100%;width:8rem;padding:.4rem" type="number" required min="0" step="1" max="100000000" /></label><button class="button">Calculate change</button> <button type="reset" class="button secondary">Clear</button><p><output aria-live="polite"></output></p></form><script defer src="/assets/js/portfolio-events.js"></script><h2 id="sec-7">Next step</h2>
 <p>A robust implementation begins with the actual policy, data sources, roles and exception scenarios—not with the interface alone.</p>
 <p class="article-cta"><a class="button" href="/en/#contact">Discuss a similar system</a></p>
 <div class="author-block">

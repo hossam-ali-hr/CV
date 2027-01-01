@@ -180,3 +180,75 @@ body:has(#workforce) .whatsapp-fab{display:none}
 #wf-draft{white-space:pre-wrap}
 @media(max-width:740px){.ins-grid{grid-template-columns:1fr}.ins-row{font-size:12px}.ins-grid>div+div{border-inline:0}}
 @media print{body.suite-print #wf-summary{break-inside:auto}#wf-insights button{display:none}#wf-insights,.ins-grid>div,.ins-brief{break-inside:avoid}}
+
+/* Shared workspace. Leave all views visible if JavaScript never initializes. */
+#suite-shell{display:grid;grid-template-columns:205px minmax(0,1fr);align-items:start;scroll-margin-top:78px;background:#0c1f2b}
+#suite-menu{grid-row:1/3;position:sticky;top:78px;padding:18px 10px;display:grid;gap:4px;background:#102a38;color:#eef4f5;max-height:calc(100vh - 78px);overflow:auto}
+#suite-menu a,#suite-menu strong{padding:10px 12px;color:inherit;font-size:14px;text-decoration:none;border-radius:9px;line-height:1.5}
+#suite-menu strong{font-size:12px;letter-spacing:.03em;color:#a9bec7}
+#suite-menu a:hover{background:#254858}
+#suite-menu a[aria-current=page]{background:#6fd9c6;color:#0c1f2b;font-weight:bold}
+#suite-menu select{display:none}
+#suite-shell #comp,#suite-shell #workforce{min-width:0;grid-column:2;width:100%;margin:0}
+#suite-shell .suite-top .file input{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+#suite-shell .suite-top .file{padding:9px 13px;border-radius:10px;font-size:14px}
+#suite-shell #wf-summary{padding:16px clamp(14px,2vw,32px)}
+#suite-shell #wf-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+#suite-shell #wf-kpis b{font-size:clamp(19px,1.8vw,28px)}
+#suite-shell #wf-analysis{grid-template-columns:1fr 1fr}
+#suite-shell .suite-bars{height:105px}
+#suite-shell .suite-top>div{flex-basis:100%}
+#suite-shell #wf-summary>.suite-top>div{flex-basis:100%}
+#suite-shell #wf-summary>.suite-top{gap:6px}
+#suite-shell #wf-summary>.suite-top select{max-width:175px}
+#suite-shell #wf-home{display:none}
+#suite-shell :is(#wf-tabs,#wf-trail){scroll-margin-top:80px}
+@media screen{
+ #suite-shell[data-detail=false] #workforce>:is(.wf-head,.wf-tabs,.wf-main,.wf-foot,#wf-register,#wf-trail),
+ #suite-shell:not([data-view=overview]) :is(#wf-kpis,#wf-analysis,.suite-nav,#wf-sort,#wf-compare),
+ #suite-shell:not([data-view=forecast],[data-view=report]) #wf-insights,
+ #suite-shell[data-view=report] .ins-grid,#suite-shell[data-view=report] #wf-insights summary,
+ #suite-shell[data-view=forecast] .ins-brief,
+ #suite-shell:not([data-view=overview],[data-view=report]) #wf-pdf,
+ #suite-shell[data-planning=false] #comp,
+ #suite-shell[data-view=comp] #cp-horizon,
+ #suite-shell[data-view=cp-horizon] #comp>h2,#suite-shell[data-view=cp-horizon] #comp>p,
+ #suite-shell[data-view=cp-horizon] #comp-root>:not(#cp-horizon,#cp-invalid,.cp-control:first-child){display:none}
+ #suite-shell #workforce:fullscreen #wf-home{display:inline-flex}
+ #suite-shell[data-view=report] #wf-kpis{display:grid}
+ #suite-shell #wf-insights summary{pointer-events:none;list-style:none}
+ #suite-shell #wf-summary .suite-top>div:first-child{display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap}
+}
+@media(max-width:1250px){#suite-shell #wf-main{grid-template-columns:repeat(2,minmax(0,1fr))}#suite-shell #wf-wires{display:none}}
+@media(max-width:980px){
+ #suite-shell{display:block}
+ #suite-menu{position:static;padding:10px 14px}
+ #suite-menu a,#suite-menu strong{display:none}
+ #suite-menu select{display:block;width:100%;padding:11px;border-radius:10px;border:1px solid #33596b;color:white;background:#193a4b;font:inherit}
+}
+@media(max-width:740px){
+ #suite-shell #wf-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #suite-shell #wf-analysis,#suite-shell #wf-main{grid-template-columns:minmax(0,1fr)}
+ #suite-shell #wf-summary>.suite-top select{max-width:none}
+ #suite-shell #wf-kpis b{font-size:16px}
+ #suite-shell .suite-top .file{justify-content:center;flex:1 1 40%}
+}
+@media print{
+ #suite-shell{display:block;background:white}
+ #suite-menu,.suite-top .file{display:none!important}
+ body.suite-print #main>#suite-shell{display:block!important}
+ body.suite-print #suite-shell #comp,body.suite-print #suite-shell #workforce>:not(#wf-summary){display:none!important}
+ body.suite-print #suite-shell #wf-kpis{grid-template-columns:repeat(3,1fr)}
+ body.suite-print #suite-shell .suite-bars{height:54px}
+}
+@media screen{
+ #suite-shell[data-view=cp-horizon] #comp-root>.cp-control:first-child>:not(#cp-notice,#cp-error,.cp-actions:first-child),
+ #suite-shell[data-view=cp-horizon] #comp-root>.cp-control:first-child>.cp-actions:first-child>:not(#cp-sync){display:none}
+ #suite-shell[data-view=cp-horizon] #cp-horizon{margin-top:0}
+ #suite-shell[data-view=report] #wf-insights{display:block}
+}
+@media print{
+ body.cp-print #main>#suite-shell{display:block!important}
+ body.cp-print #suite-shell #workforce{display:none!important}
+ body.suite-print #suite-shell #wf-insights{break-inside:auto}
+}

@@ -40,7 +40,7 @@
 <div class="container">
 <p class="eyebrow">دراسة حالة</p>
 <h1>نظام إدارة انتهاء المستندات</h1>
-<p class="lead">تصميم عملي لمتابعة مستندات الموظفين والشركات وتحديد المسؤولية وإرسال تنبيهات منضبطة.</p>
+<p class="lead">تصميم عملي لمتابعة مستندات الموظفين والشركات وتحديد المسؤولية وإرسال تنبيهات منضبطة.</p><p>جرّب متابعة التجديدات على بيانات افتراضية. اختر شركة ثم راجع المستندات المنتهية والمسؤول عن كل مستند.</p><p><a class="button" href="/ar/projects/workforce-lab.html?tab=docs#docs">افتح سجل المستندات</a> <a class="button secondary" href="#evaluation">احسب التغير قبل وبعد</a></p>
 <div class="page-meta"><span>آخر تحديث: 20 أكتوبر 2026</span><span>حسام علي</span></div>
 </div>
 </header>
@@ -76,7 +76,8 @@
 <ul><li>حدد مسؤولا عن كل مستند وجهة للتصعيد قبل تفعيل التنبيهات.</li><li>اعتبر غياب تاريخ الانتهاء مشكلة في جودة البيانات، وليس دليلا على صلاحية المستند.</li><li>اختبر التجديد والاستيراد المكرر وغياب المسؤول وفشل الإرسال قبل التعميم.</li></ul>
 <h2 id="evaluation">كيف تقيم سير العمل</h2>
 <p>تابع السجلات التي لا مسؤول لها، والتجديدات المتأخرة، والتنبيهات المكررة، والمدة بين التنبيه وتسجيل الإجراء. قارن المؤشرات نفسها قبل تجربة محدودة وبعدها؛ لا تعرض هذه الصفحة نتائج تحسن مقاسة.</p>
-<h2 id="sec-7">الخطوة التالية</h2>
+<form id="renewal-check" style="padding:1rem;background:#edf6f5;color:#16363e;border-radius:14px">
+ <p>استخدم فترتين متساويتين ونفس تعريف التأخير. أدخل إجمالي التجديدات المستحقة وعدد المتأخر منها في كل فترة. الحساب محلي ولا تُحفظ الأرقام.</p><label style="display:block;margin:.6rem 0">المستحقة قبل <input style="max-width:100%;width:8rem;padding:.4rem" type="number" required min="1" step="1" max="100000000" /></label><label style="display:block;margin:.6rem 0">المتأخرة قبل <input style="max-width:100%;width:8rem;padding:.4rem" type="number" required min="0" step="1" max="100000000" /></label><label style="display:block;margin:.6rem 0">المستحقة بعد <input style="max-width:100%;width:8rem;padding:.4rem" type="number" required min="1" step="1" max="100000000" /></label><label style="display:block;margin:.6rem 0">المتأخرة بعد <input style="max-width:100%;width:8rem;padding:.4rem" type="number" required min="0" step="1" max="100000000" /></label><button class="button">احسب الفرق</button> <button type="reset" class="button secondary">مسح</button><p><output aria-live="polite"></output></p></form><script defer src="/assets/js/portfolio-events.js"></script><h2 id="sec-7">الخطوة التالية</h2>
 <p>يبدأ التنفيذ القوي من السياسة الفعلية ومصادر البيانات والأدوار وسيناريوهات الاستثناء، وليس من الواجهة وحدها.</p>
 <p class="article-cta"><a class="button" href="/ar/#contact">تواصل لمناقشة نظام مشابه</a></p>
 <div class="author-block">

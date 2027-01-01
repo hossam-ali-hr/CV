@@ -5,24 +5,40 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROME'),args=['--disable-gpu'])
     for lang,width in [('ar',390),('en',1440)]:
         page=browser.new_page(viewport=dict(width=width,height=850),reduced_motion='reduce')
+        page.set_default_timeout(6500)
         page.route('https://**/*',lambda route:route.abort())
         errors=[]
         page.on('pageerror',lambda exc:errors.append(str(exc)))
         page.goto(f'http://127.0.0.1:8822/{lang}/projects/workforce-lab.html')
-        assert page.inner_text('#wf-big')=='440'
+        def navigate(k):
+            if width<981:
+                page.select_option('#suite-menu select',k)
+            else:
+                page.click(f'[data-space="{k}"]')
+        assert not page.is_visible('#comp') and not page.is_visible('#wf-main')
+        assert page.text_content('#wf-big')=='440'
+        navigate('forecast')
         assert page.evaluate('document.body.scrollWidth')<=width
         assert '13.4' in page.inner_text('#wf-forecast'),page.inner_text('#wf-forecast')
+        navigate('report')
         page.click('#wf-ai')
         page.wait_for_function("!document.querySelector('#wf-ai').disabled")
         assert page.inner_text('#wf-draft')
+        navigate('overview')
         page.select_option('#wf-co','Company A')
         page.select_option('#wf-compare','Company B')
-        assert page.inner_text('#wf-big')=='118' and '92' in page.inner_text('#wf-kpis')
+        assert page.text_content('#wf-big')=='118' and '92' in page.inner_text('#wf-kpis')
         page.select_option('#wf-dept','Facilities')
-        assert page.inner_text('#wf-big')=='42' and page.evaluate('compFeed().rows.length')==42
+        assert page.text_content('#wf-big')=='42' and page.evaluate('compFeed().rows.length')==42
+        navigate('comp')
+        assert page.is_visible('#cp-policy') and not page.is_visible('#cp-horizon')
+        navigate('cp-horizon')
+        assert not page.is_visible('#cp-policy') and page.is_visible('#cp-horizon')
+        navigate('overview')
+        assert page.evaluate('compFeed().rows.length')==42
         page.click('#wf-reset')
         page.click('#wf-kpis [data-tab=docs]')
-        assert page.inner_text('#wf-big')=='55'
+        assert page.text_content('#wf-big')=='55'
         page.click('#wf-next')
         assert '13' in page.inner_text('#wf-register span')
         with page.expect_download() as download:
@@ -32,7 +48,8 @@ with sync_playwright() as p:
             page.click('#wf-t-'+tab)
         page.set_input_files('#wf-file','assets/templates/HR-Toolkit-Pro-Sample.xlsx')
         page.wait_for_function("!document.querySelector('#wf-file').disabled")
-        assert page.inner_text('#wf-big')=='16' and '97,311.78' in page.inner_text('#wf-kpis')
+        assert page.text_content('#wf-big')=='16' and '97,311.78' in page.inner_text('#wf-kpis')
+        navigate('forecast')
         page.set_input_files('#wf-prior','assets/templates/HR-Toolkit-Pro-Sample.xlsx')
         page.wait_for_function("!document.querySelector('#wf-loadprior').disabled")
         assert page.inner_text('#wf-priorstatus') and not page.is_visible('#wf-clearprior')
@@ -48,12 +65,14 @@ with sync_playwright() as p:
         page.set_input_files('#wf-prior',dict(name='prior.xlsx',mimeType='application/octet-stream',buffer=buf.getvalue()))
         page.wait_for_function("!document.querySelector('#wf-loadprior').disabled")
         assert '+100 QAR' in page.inner_text('#wf-variance'),page.inner_text('#wf-priorstatus')
+        navigate('report')
         page.evaluate("""Object.defineProperty(window,'LanguageModel',{configurable:true,value:{
           availability:async()=> 'available',create:async()=>({prompt:async text=>{window.sent=text;return 'TEST DRAFT'},destroy(){}})
         }})""")
         page.click('#wf-ai')
         assert 'TEST DRAFT' in page.inner_text('#wf-draft')
         assert 'netChangeQAR":100' in page.evaluate('window.sent') and 'E001' not in page.evaluate('window.sent')
+        navigate('forecast')
         page.click('#wf-clearprior')
         assert not page.inner_text('#wf-draft')
         if lang=='en':
@@ -73,9 +92,9 @@ with sync_playwright() as p:
                   return performance.now()-start
                 }""",count)
                 if count>0:
-                    assert page.inner_text('#wf-big')==f'{count:,}'
+                    assert page.text_content('#wf-big')==f'{count:,}'
                     print(count,round(elapsed),'ms',flush=True)
                 else:
-                    assert 'Duplicate' in page.inner_text('#wf-msg') and page.inner_text('#wf-big')=='10,000'
+                    assert 'Duplicate' in page.inner_text('#wf-msg') and page.text_content('#wf-big')=='10,000'
         assert not errors,errors
         print(lang,'passed')
