@@ -1,0 +1,62 @@
+.hub{--deep:#102b39;--sea:#086c61;--line:#cfdfda;color:var(--deep);max-width:1480px;margin:auto;padding:24px 3%}
+.hub *{min-width:0;box-sizing:border-box}
+.hub .top,.hub .row,.hub .strip{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.hub .top{justify-content:space-between;background:linear-gradient(112deg,#102b39,#114951);color:white;padding:26px;border-radius:20px 20px 0 0}
+.hub h1,.hub h2,.hub h3,.hub p{margin:.3em 0;color:inherit}
+.hub h1{font-size:clamp(25px,3.2vw,40px)}
+.hub h2{font-size:25px;margin-bottom:15px}
+.hub h3{font-size:18px}
+.hub p{font-size:15px;line-height:1.65;max-width:90ch}
+.hub .top small{color:#99e7d9;letter-spacing:.16em}
+.hub :is(input,textarea,select,button){border:1px solid #b9d0ce;border-radius:10px;background:#fff;color:var(--deep);padding:10px 12px;font:inherit;font-size:14px;max-width:100%;line-height:1.5}
+.hub button{cursor:pointer;font-weight:600}
+.hub button:hover,.hub button:focus-visible{border-color:#098978;box-shadow:0 0 0 2px #08806e30}
+.hub #upload{background:#87ebcf;border-color:transparent}
+.hub .strip{padding:14px;background:#e5f1ee;border-radius:0 0 18px 18px}
+#src{margin-inline-end:auto;font-size:14px;overflow-wrap:anywhere}
+.hub .layout{display:grid;grid-template-columns:242px minmax(0,1fr);gap:20px;margin-block:20px}
+#modules,#workspace,#guide{border:1px solid var(--line);background:white;border-radius:16px;padding:16px}
+#modules{align-self:start;padding:12px;display:grid;gap:3px}
+#modules small{font-weight:bold;color:#54706f;margin:9px}
+#modules button{text-align:start;border-color:transparent;padding:8px}
+#modules select{display:none}
+#modules button.active,.hub .go{color:white;background:var(--sea)}
+#workspace{padding:clamp(14px,2vw,30px);align-self:start;overflow-wrap:anywhere}
+.hub .metrics,.hub .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr));gap:12px;margin:16px 0}
+.hub .metrics div{background:#edf7f5;padding:13px;border-radius:12px;border-inline-start:3px solid #43b5a0;font-size:14px}
+.hub .metrics b{display:block;font-size:23px;color:var(--sea)}
+.hub label{display:grid;gap:4px;font-size:14px;margin-block:6px}
+.hub .fields input,.hub textarea{width:100%}
+.hub textarea{min-height:105px}
+.hub .scroll{overflow:auto;max-height:510px;margin:12px 0}
+.hub table{font-size:14px;border-collapse:collapse;width:100%;text-align:start}
+.hub :is(th,td){padding:10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+.hub th{position:sticky;top:0;background:#e3f1ee}
+.hub .output{white-space:pre-wrap;background:#f3f7f7;border-radius:12px;padding:18px;margin-block:16px}
+.hub .output:empty{display:none}
+.hub summary{cursor:pointer;font-weight:bold}
+.hub details{margin-block:12px}
+#msg:not(:empty),.hub .warn{background:#fff2d5;padding:10px;border-radius:10px;color:#6c4316}
+body:has(.hub) .whatsapp-fab{display:none}
+@media(max-width:880px){
+.hub .layout{display:block;margin:10px 0}
+#modules{margin-bottom:10px}
+#modules :is(button,small){display:none}
+#modules select{display:block;width:100%;font-size:16px}
+.hub .top{padding:16px}
+.hub .strip button,.hub .top button{flex:auto;font-size:13px;padding:8px}
+.hub .metrics{grid-template-columns:repeat(2,1fr)}
+.hub .metrics b{font-size:18px}
+}
+@media print{
+body>:not(main),.hub button,#modules,#guide,.hub .fields,.hub textarea,.hub .top p,.hub .top small,.hub .top .row{display:none!important}
+.hub .top{color:black;background:white;padding:0}.hub .layout,.hub .scroll{display:block;max-height:none;overflow:visible}
+.hub table,.hub :is(th,td){font-size:9pt;white-space:normal;padding:4px}
+.hub .metrics div,.hub tr{break-inside:avoid}
+}
+#workspace{scroll-margin-top:90px}
+.hub .gateways{padding:14px;background:#e5f1ee;border-radius:14px;justify-content:space-evenly}
+.hub .gateways a,.hub .read a{font-size:14px;color:#075e57}
+.hub p.read{margin-top:1rem}
+@media(max-width:880px){#workspace{scroll-margin-top:166px}}
+@media print{.hub .gateways,.hub .read,#pos,#task{display:none!important}.hub .scroll th{position:static}}

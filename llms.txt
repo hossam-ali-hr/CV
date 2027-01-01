@@ -56,3 +56,6 @@ Manual browser-only estimates. No file uploads, employee database or saved input
 
 - [Org chart builder](https://hossamaly.com/en/projects/org-chart.html)
 - [الهيكل التنظيمي](https://hossamaly.com/ar/projects/org-chart.html)
+
+- [HR Intelligence Hub](https://hossamaly.com/en/tools/hub.html)
+- [مركز تحليلات الموارد البشرية](https://hossamaly.com/ar/tools/hub.html)

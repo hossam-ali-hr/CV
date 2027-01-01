@@ -248,7 +248,7 @@ const readBook=(buf)=>new Promise((resolve,reject)=>{
 })
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const say=(a,b)=>$('msg').textContent=L(a,b);say('جارٍ قراءة الملف، قد يستغرق ذلك عدة ثوانٍ…','Reading the file, this can take a few seconds…');
  e.target.disabled=true
- try{const d=await readBook(await f.arrayBuffer());dept=compare='';period=11;d.file=f.name;stop();prior=null;$('priorstatus').textContent='';D=d;co='';view='overview';tab='people';$('q').value='';$('hits').replaceChildren();$('msg').textContent='';go()}
+ try{const d=await readBook(await f.arrayBuffer());dept=compare='';period=11;hubFile=f;d.file=f.name;stop();prior=null;$('priorstatus').textContent='';D=d;co='';view='overview';tab='people';$('q').value='';$('hits').replaceChildren();$('msg').textContent='';go()}
  catch(x){const m=String(x.message||x);if(m==='missing')say('راجع الشركة وتواريخ انتهاء المستندات.','Check company names and document expiry dates.');else if(m==='duplicate')say('رقم موظف مكرر في سجل الموظفين أو المستحقات أو مسير الرواتب. لم يتم استيراد الملف.','Duplicate employee ID in Employees, Entitlements or Payroll Run. Import cancelled.');else if(m==='pay')say('راجع أرقام الموظفين والشركات ومطابقة صافي الراتب مع بنوده. لم يتم استيراد الملف.','Check payroll IDs, companies and net pay against the components. Import cancelled.');else if(m==='empty')say('لا يوجد موظفون في الملف. أضفهم في تبويب Employees واحفظ، ثم افتحه مجددًا.','No employees in this file. Add them in the Employees sheet, save, then open it again.');else if(m==='calc')say('لا توجد نتائج محفوظة للمعادلات. افتح الملف في Excel واحفظه، ثم أعد المحاولة.','The formulas have no saved results. Open the file in Excel, save it, then try again.');else if(/password|encrypt/i.test(m))say('الملف محمي بكلمة مرور للفتح. احفظ نسخة بدونها ثم أعد المحاولة.','This file needs a password to open. Save a copy without it, then try again.');else if(m==='lib')say('تعذّر تحميل قارئ Excel. تحقق من الاتصال ثم أعد المحاولة.','The Excel reader did not load. Check your connection and try again.');else say('الملف ليس بصيغة HR Toolkit. اختر HR-Toolkit-Pro.xlsx بعد حفظه.','This is not an HR Toolkit file. Choose HR-Toolkit-Pro.xlsx after saving it.')}
  e.target.disabled=false;e.target.value=''};
 // Document follow-up uses the same node as the dial, including category drill-down.
@@ -550,7 +550,38 @@ orgLink.onclick=e=>{
  window.addEventListener('message',send)
  setTimeout(()=>window.removeEventListener('message',send),20000)
 }
-jump.onchange=()=>{if(jump.value==='org'){jump.value=view;orgLink.click()}else if(jump.value==='salary'){jump.value=view;nav.lastElementChild.click()}else navigate(jump.value)}
+let hubFile
+const hubLink=document.createElement('a')
+hubLink.href='/'+lang+'/tools/hub.html'
+hubLink.textContent=L('مركز التحليلات','HR Intelligence Hub')+' ↗'
+hubLink.target='_blank';hubLink.rel='noopener'
+nav.lastElementChild.before(hubLink)
+jump.add(new Option(hubLink.textContent,'hub'))
+hubLink.onclick=e=>{
+ if(!hubFile)return
+ e.preventDefault()
+ if(!confirm(L('فتح الملف الكامل بكل الشركات والرواتب داخل مركز التحليلات في تبويب محلي جديد؟','Open the whole workbook including all companies and pay in a new local analysis tab?')))return
+ const file=hubFile,dest=window.open(hubLink.href+'#receive','_blank')
+ if(!dest)return alert(L('اسمح بفتح التبويب','Allow pop-ups'))
+ const send=event=>{
+  if(event.origin!==location.origin||event.source!==dest||event.data!=='hub-ready')return
+  removeEventListener('message',send)
+  if(!dest.closed&&dest.location.pathname===hubLink.pathname)dest.postMessage({type:'hub-file',file},location.origin)
+ }
+ addEventListener('message',send);setTimeout(()=>removeEventListener('message',send),20000)
+}
+if(location.hash==='#receive'&&window.opener){
+ const from=opener
+ const accept=e=>{
+  if(e.origin!==location.origin||e.source!==from||e.data?.type!=='hub-file'||!(e.data.file instanceof File))return
+  removeEventListener('message',accept)
+  const dt=new DataTransfer();dt.items.add(e.data.file);$('file').files=dt.files
+  $('file').dispatchEvent(new Event('change'))
+  window.opener=null
+ }
+ addEventListener('message',accept);from.postMessage('hub-ready',location.origin)
+}
+jump.onchange=()=>{if(jump.value==='hub'){jump.value=view;hubLink.click()}else if(jump.value==='org'){jump.value=view;orgLink.click()}else if(jump.value==='salary'){jump.value=view;nav.lastElementChild.click()}else navigate(jump.value)}
 nav.onclick=e=>{if(e.target.dataset.space&&!e.ctrlKey&&!e.metaKey){e.preventDefault();navigate(e.target.dataset.space)}}
 $('summary').querySelector('.suite-nav').addEventListener('click',e=>{
  const item=e.target.closest('a')
