@@ -185,5 +185,11 @@ $('csv').onclick=()=>{
  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}))
  a.download='salary-review-QAR.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
+window.compFeed=()=>{
+ if(!form.checkValidity())throw Error('policy')
+ return {kind:'scale',rows:groups.map(([job,n,basic,allow,...levels],i)=>({
+  id:'S'+(i+1),co:t('Salary model','نموذج الرواتب'),dept:t('All groups','كل المجموعات'),job,n,basic,allow,g:score(levels)[1]+1
+ })),settings:[value('base'),value('growth'),value('width'),$('rule').value==='rate'?value('rate'):0,12,12,0,10,{min:1,mid:2,rate:0}[$('rule').value],Number($('rule').value==='rate')]}
+}
 load()
 })()

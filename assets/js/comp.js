@@ -1,0 +1,280 @@
+(()=>{
+'use strict'
+const root=document.getElementById('comp-root'),C=window.CompCore
+if(!root||!C)return
+const ar=document.documentElement.lang==='ar',t=(en,arabic)=>ar?arabic:en
+const dash=!!document.getElementById('workforce')
+const $=id=>document.getElementById('cp-'+id)
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:2})
+const cash=x=>fmt(x/100),pct=x=>x==null?'—':fmt(x)+'%'
+const button=(id,text)=>'<button type="button" id="cp-'+id+'">'+text+'</button>'
+const field=(id,name,val,min=0,max=100,step=.01)=>'<label>'+name+'<input required type="number" id="cp-'+id+'" value="'+val+'" min="'+min+'" max="'+max+'" step="'+step+'"></label>'
+const select=(id,name)=>'<label>'+name+'<select id="cp-'+id+'"></select></label>'
+const panel=(title,content)=>'<details><summary>'+title+'</summary>'+content+'</details>'
+const grid=content=>'<div class="cp-grid">'+content+'</div>'
+const table=(head,rows)=>'<div class="cp-scroll" tabindex="0"><table><thead><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const job=t('Job title','المسمى الوظيفي'),company=t('Company','الشركة'),dept=t('Department','الإدارة'),grade=t('Grade','الدرجة'),source=t('Source / date','المصدر والتاريخ')
+const modes={shared:t('Transferred scenario · analysis only','سيناريو منقول · للتحليل فقط'),scale:t('Salary model snapshot','نسخة من مجموعات نظام الرواتب'),demo:t('Fictional dashboard data','بيانات الداشبورد الافتراضية'),dashboard:t('Dashboard · active employees','الداشبورد · الموظفون النشطون'),excel:t('Excel import','استيراد Excel'),example:t('Fictional comparison · 12 employees','مثال افتراضي · 12 موظفًا')}
+const inputs=grid(field('raise',t('General raise %','زيادة عامة ٪'),5)+field('promo',t('Promotion raise %','زيادة الترقية ٪'),12)+field('months',t('Months funded','أشهر الميزانية'),12,1,12,1)+field('budget',t('Budget QAR · 0 = unset','الميزانية بالريال · صفر لإلغائها'),0,0,1e12)+field('threshold',t('Review threshold %','عتبة المراجعة ٪'),10))
+const marketFields=['P25','P50','P75'].map(k=>field(k,k,'',.01,1000000)).join('')
+root.innerHTML='<div class="cp-control"><div class="cp-actions">'+button('sync',dash?t('Load dashboard selection','قراءة اختيار الداشبورد'):t('Load salary groups','قراءة مجموعات الرواتب'))+
+ button('example',t('Try example','تجربة افتراضية'))+button('template',t('Excel template','قالب Excel'))+
+ '<label class="cp-file">'+t('Import Excel','استيراد Excel')+'<input id="cp-file" type="file" accept=".xlsx"></label></div>'+
+ '<p>'+t('Use the template or HR Toolkit. Import replaces this analysis only. Use coded IDs. Transfer opens a copy of the filtered analysis in a new tab without changing the original records. No automatic saving. Download the scenario before leaving.','استخدم القالب أو ملف HR Toolkit. الاستيراد يستبدل هذا التحليل فقط. استخدم رموزًا بدل الأسماء. النقل يفتح نسخة من التحليل المصفّى في تبويب جديد دون تعديل السجلات الأصلية. نزّل السيناريو قبل المغادرة، فلا يوجد حفظ تلقائي.')+'</p>'+
+ '<p id="cp-notice" role="status"></p><p id="cp-error" role="alert"></p>'+
+ grid(select('company',company)+select('dept',dept))+
+ panel(t('01 · Map jobs and promotions','01 · ربط الوظائف بالدرجات والترقيات'),'<p>'+t('Choose one employee or apply a grade to a job in the filtered group. Promotions replace the general raise.','اختر موظفًا أو طبّق الدرجة على مسمى داخل النطاق المحدد. تحل زيادة الترقية محل الزيادة العامة.')+'</p>'+grid(select('job',job)+select('person',t('Employee ID / group','رمز الموظف أو المجموعة'))+select('grade',grade)+select('to',t('Promote to','الترقية إلى')))+button('apply',t('Apply assignment','تطبيق التعيين')))+
+ panel(t('02 · External market benchmarks','02 · مؤشرات السوق الخارجية'),'<p>'+t('Monthly basic QAR for this title across all companies. Use one comparable survey and period. Enter all three percentiles in order.','الأساسي الشهري بالريال لهذا المسمى في كل الشركات. استخدم مسحًا واحدًا وفترة موحدة. أدخل المئينات الثلاثة بالترتيب.')+'</p>'+grid(select('marketJob',job)+marketFields+'<label>'+source+'<input id="cp-source" maxlength="110"></label>')+button('save',t('Save benchmark','تطبيق المرجع'))+button('delete',t('Remove benchmark','حذف المرجع')))+
+ '<div id="cp-policy"><h3>'+t('Raise and promotion budget','ميزانية الزيادات والترقيات')+'</h3>'+inputs+
+ panel(t('Salary bands · illustrative until calibrated','نطاقات الرواتب · افتراضية حتى المعايرة'),grid(field('base',t('G1 midpoint','منتصف G1'),3500,100,100000)+field('growth',t('Progression %','تدرج المنتصف ٪'),25,1,60,.1)+field('width',t('Margin ± %','الهامش ± ٪'),20,1,50,.1))+'<label>'+t('Pay floor','أرضية الراتب')+'<select id="cp-floor"><option>'+t('None','بدون')+'</option><option>'+t('Minimum','الحد الأدنى')+'</option><option>'+t('Midpoint','منتصف الدرجة')+'</option></select></label><label><input type="checkbox" id="cp-limit"> '+t('Cap at target maximum without cutting existing pay','تطبيق سقف الدرجة دون خفض الراتب الحالي')+'</label><div id="cp-bands"></div>')+'</div></div>'+
+ '<div class="cp-actions cp-control">'+button('print',t('Executive report · PDF','تقرير الإدارة · PDF'))+button('download',t('Export scenario · Excel','تصدير السيناريو · Excel'))+button('transfer',dash?t('Send selection to salary analysis ↗','انقل الاختيار لتحليل الرواتب ↗'):t('Send selection to dashboard analysis ↗','انقل الاختيار لتحليل الداشبورد ↗'))+'</div>'+
+ '<p id="cp-invalid" role="alert"></p><div id="cp-summary"></div><div class="cp-control" id="cp-lines"></div>'+
+ panel(t('How the comparisons work','منهجية المقارنة'),'<p>'+t('Basic pay only. Peer gaps use the median of at least three employees with the same company, department, title and grade, including the employee. A gap beyond the threshold calls for review, not a finding of discrimination. Outliers use 1.5 × IQR for groups of five or more. Compression compares adjacent grade medians in each company and department. Overlap compares observed extremes. Small groups are sensitive to individual salaries.','المقارنة على الأساسي فقط. تُحسب الفجوة مقابل وسيط ثلاثة موظفين على الأقل بنفس الشركة والإدارة والمسمى والدرجة، بمن فيهم الموظف. تجاوز العتبة يستدعي المراجعة ولا يثبت تمييزًا. تُرصد القيم الشاذة خارج 1.5 من المدى الربيعي للمجموعات من خمسة أفراد فأكثر. يقارن الانضغاط وسيطي درجتين متجاورتين داخل الشركة والإدارة، ويقارن التداخل أعلى وأدنى الأجور المرصودة. تتأثر العينات الصغيرة براتب فرد واحد.')+'</p>')
+const errors={
+ size:t('Maximum workbook size is 20 MB.','الحد الأقصى للملف 20 ميجابايت.'),count:t('Count must be 1–10,000.','العدد من 1 إلى 10,000.'),
+ amount:t('Check positive basic pay and nonnegative allowances (up to QAR 1,000,000, two decimals).','راجع الأساسي الموجب والبدلات غير السالبة بحد أقصى مليون ريال ومنزلتين عشريتين.'),
+ empty:t('No active employees.','لا يوجد موظفون نشطون.'),duplicate:t('Duplicate employee ID.','رمز موظف مكرر.'),missing:t('Missing ID, company, department or job.','ينقص الرمز أو الشركة أو الإدارة أو المسمى.'),
+ grade:t('Use G1–G8 or leave grade blank.','اختر G1 إلى G8 أو اترك الدرجة فارغة.'),promotion:t('Promotion grade must exceed the current grade.','يجب أن تكون درجة الترقية أعلى من الدرجة الحالية.'),
+ market:t('Check market source, unique titles and P25 ≤ P50 ≤ P75.','راجع المصدر وعدم تكرار المسمى وترتيب P25 ≤ P50 ≤ P75.'),
+ columns:t('Use the Employees sheet and template headings.','استخدم ورقة Employees وعناوين القالب.'),status:t('Recalculate and save employee status in Excel.','أعد حساب حالة الموظف واحفظ الملف في Excel.'),
+ policy:t('Check the input ranges before calculating.','راجع حدود المدخلات قبل الحساب.')
+}
+let data=[],markets=new Map(),kind='',page=0,last=null,dirty=false,scope='',sourceName=''
+const visible=()=>data.filter(r=>(!$('company').value||r.co===$('company').value)&&(!$('dept').value||r.dept===$('dept').value))
+function options(id,list,first){
+ const el=$(id)
+ el.replaceChildren(...(first?[new Option(first,'')]:[]),...list.map(v=>new Option(v,v)))
+}
+function distinct(a,k){return [...new Set(a.map(r=>r[k]))].sort()}
+function showError(e){$('error').textContent=(errors[e.message]||t('Unable to read this workbook. Use the Excel template.','تعذرت قراءة الملف. استخدم قالب Excel.'))+(e.line?' · '+t('Row ','صف ')+e.line:'')}
+function guard(fn){return async()=>{try{$('error').textContent='';await fn()}catch(e){showError(e)}}}
+const code=g=>g?'G'+g:'—'
+const grades=Array.from({length:8},(_,i)=>'G'+(i+1))
+options('grade',grades,t('Unmapped','غير محددة'));options('to',grades,t('No promotion','بدون ترقية'))
+function setPerson(){
+ const r=visible().find(x=>x.id===$('person').value)
+ $('grade').value=r?.g?code(r.g):'';$('to').value=r?.to?code(r.to):''
+}
+function setJob(){
+ const rows=visible().filter(x=>x.job===$('job').value)
+ options('person',rows.map(x=>x.id),t('All in job','الجميع بهذا المسمى'))
+ if(rows.length===1)$('person').selectedIndex=1
+ setPerson()
+}
+function setMarket(){
+ const m=markets.get(C.key($('marketJob').value))
+ ;['P25','P50','P75'].forEach((k,i)=>$(k).value=m?m.v[i]/100:'')
+ $('source').value=m?.source||''
+}
+function filter(){
+ const jobs=distinct(visible(),'job')
+ options('job',jobs);options('marketJob',jobs);setJob();setMarket();page=0;render()
+}
+function setCompany(){
+ options('dept',distinct(data.filter(r=>!$('company').value||r.co===$('company').value),'dept'),t('All departments','كل الإدارات'));filter()
+}
+const keys=['base','growth','width','raise','promo','months','budget','threshold']
+function load(rows,bench,type,settings=[3500,25,20,5,12,12,0,10,0,0],label=''){
+ if(dirty&&!confirm(t('Replace the current scenario and its edits?','استبدال السيناريو وتعديلاته؟')))return
+ data=rows;markets=bench;kind=type;sourceName=label;dirty=false;$('error').textContent=''
+ keys.forEach((k,i)=>$(k).value=settings[i]);$('floor').selectedIndex=settings[8];$('limit').checked=!!settings[9]
+ $('notice').textContent=modes[kind]+(label?' · '+label:'')
+ options('company',distinct(rows,'co'),t('All companies','كل الشركات'));setCompany()
+}
+const sync=guard(()=>{
+ const feed=window.compFeed()
+ if(!feed.rows.length){data=[];kind=feed.kind;render();$('notice').textContent=errors.empty;return}
+ load(C.validate(feed.rows),new Map(),feed.kind,feed.settings,feed.scope)
+})
+$('sync').onclick=sync
+$('company').onchange=setCompany;$('dept').onchange=filter;$('job').onchange=setJob;$('person').onchange=setPerson;$('marketJob').onchange=setMarket
+$('apply').onclick=guard(()=>{
+ const g=$('grade').selectedIndex,to=$('to').selectedIndex
+ if(to&&(!g||to<=g))throw Error('promotion')
+ const targets=visible().filter(r=>r.job===$('job').value&&(!$('person').value||r.id===$('person').value))
+ if(!targets.length)throw Error('empty')
+ if(targets.length>1&&!confirm(t('Update all matching groups? ','تعديل كل المجموعات المطابقة؟ ')+targets.length))return
+ for(const r of targets){r.g=g;r.to=to}
+ dirty=true;render()
+ $('notice').textContent=t('Updated records: ','السجلات المعدّلة: ')+targets.length
+})
+$('save').onclick=guard(()=>{
+ const m=C.market($('marketJob').value,['P25','P50','P75'].map(k=>$(k).value),$('source').value)
+ markets.set(C.key(m.job),m);dirty=true;render()
+ $('notice').textContent=t('Market reference saved for ','تم تطبيق المرجع على ')+m.job
+})
+$('delete').onclick=()=>{markets.delete(C.key($('marketJob').value));dirty=true;setMarket();render()}
+$('policy').oninput=()=>{dirty=true;render()}
+function demo(){
+ const job=t('Technician','فني'),co=t('Sample Co','شركة تجريبية'),dept=t('Maintenance','الصيانة')
+ const rows=[3200,4000,4050,4100,4200,6500,3850,4150,4200,4300,4600,5100].map((basic,i)=>({id:'D'+(101+i),job,co,dept,basic,allow:850,g:i<6?2:3,to:i===1?3:0}))
+ const m=C.market(job,[3500,4250,5200],t('Fictional example','مثال افتراضي'))
+ load(C.validate(rows),new Map([[C.key(job),m]]),'example')
+}
+$('example').onclick=demo
+const labels=[t('ID','الرمز'),job,grade,t('Basic','الأساسي'),t('Peer gap','فجوة الزملاء'),t('Market P50 ratio','نسبة السوق P50'),t('New basic','الأساسي الجديد'),t('Review','المراجعة')]
+function flags(r){
+ const a=[]
+ if(!r.g)a.push(t('No grade','بلا درجة'))
+ if(r.pos===-1)a.push(t('Below band','دون النطاق'))
+ if(r.pos===1)a.push(t('Above band','فوق النطاق'))
+ if(r.flagged)a.push(t('Peer gap','فجوة'))
+ if(r.outlier)a.push(t('Outlier','قيمة شاذة'))
+ if(r.m&&r.b<r.m.v[0])a.push('< P25')
+ if(r.m&&r.b>r.m.v[2])a.push('> P75')
+ return a.join(' · ')||'—'
+}
+function comparisonRows(a){
+ return a.map(r=>[r.co,r.dept,'G'+r.g+' / G'+(r.g+1),r.lo.n+' / '+r.hi.n,cash(r.lo.mid)+' / '+cash(r.hi.mid),pct(r.gap),
+ [r.gap<0?t('Inversion','انعكاس'):r.compressed?t('Compression','تقارب'):'',r.overlap?t('Overlap','تداخل'):'',Math.min(r.lo.n,r.hi.n)<3?t('Small group','عينة صغيرة'):''].filter(Boolean).join(' · ')||'—'])
+}
+const compHead=[company,dept,t('Grades','الدرجات'),t('Staff','الأعداد'),t('Medians','الوسيطان'),t('Gap','الفجوة'),t('Review','المراجعة')]
+function render(){
+ last=null
+ $('summary').replaceChildren();$('lines').replaceChildren();$('bands').replaceChildren()
+ $('transfer').disabled=$('download').disabled=$('print').disabled=true
+ if(!data.length){$('invalid').textContent=errors.empty;return}
+ if($('policy').querySelector(':invalid')){$('invalid').textContent=errors.policy;return}
+ const num=id=>$(id).valueAsNumber
+ const policy={bands:C.bands(num('base'),num('growth'),num('width')),raise:num('raise'),promo:num('promo'),months:num('months'),threshold:num('threshold'),floor:$('floor').selectedIndex,limit:$('limit').checked,budget:Math.round(num('budget')*100)}
+ try{last=C.analyze(visible(),policy,markets)}catch(e){$('invalid').textContent=errors[e.message]||errors.policy;return}
+ $('invalid').textContent=''
+ $('transfer').disabled=$('download').disabled=$('print').disabled=false
+ const {total:v,detail,comparisons}=last
+ last.policy=policy
+ scope=[modes[kind],sourceName,$('company').selectedOptions[0]?.text,$('dept').selectedOptions[0]?.text].filter(Boolean).join(' · ')
+ last.stats=[
+ [t('Employees','الموظفون'),v.n],[t('Current monthly','الشهري الحالي'),cash(v.now)],[t('Proposed monthly','الشهري المقترح'),cash(v.next)],[t('Budget impact','تكلفة الفترة'),cash(v.cost)],
+ [t('Budget remaining','المتبقي من الميزانية'),policy.budget?cash(policy.budget-v.cost):'—'],[t('Promotions','الترقيات'),v.promoted],[t('Unmapped','بلا درجة'),v.missing],[t('Below / above band','دون النطاق / فوقه'),v.below+' / '+v.above],
+ [t('Peer gaps / assessed','فجوات / تم تقييمهم'),v.flags+' / '+v.peers],[t('Outliers','قيم شاذة'),v.outliers],[t('Market coverage','تغطية السوق'),v.market+' / '+v.n],[t('Below band after plan','دون النطاق بعد الخطة'),v.remaining]]
+ last.terms=t('Months','الأشهر')+' '+policy.months+' · '+t('Raise','الزيادة')+' '+pct(policy.raise)+' · '+t('Promotion','الترقية')+' '+pct(policy.promo)+' · '+t('Threshold','العتبة')+' '+pct(policy.threshold)+' · '+t('Budget','الميزانية')+' '+(policy.budget?cash(policy.budget):'—')+' · '+t('Floor / cap','الحد الأدنى / السقف')+' '+[$('floor').selectedOptions[0].text,policy.limit?t('Yes','نعم'):t('No','لا')].join(' / ')
+ const note=t('Monthly QAR including fixed allowances. Only basic pay changes. Unmapped employees receive the general raise without band checks. Peer and market gaps are review signals.','المبالغ الشهرية بالريال مع البدلات الثابتة. تتغير الرواتب الأساسية فقط. يحصل غير المصنفين على الزيادة العامة دون اختبار الحدود. الفجوات مؤشرات للمراجعة.')
+ const issues=comparisons.filter(r=>r.compressed||r.overlap)
+ const compare=issues.length?t('Grade pairs to review: ','أزواج الدرجات للمراجعة: ')+issues.length:comparisons.length?t('No compression or overlap at this threshold.','لا يوجد تقارب أو تداخل عند هذه العتبة.'):t('Assign adjacent grades in one company and department to compare them.','عيّن درجتين متجاورتين داخل شركة وإدارة واحدة للمقارنة.')
+ const plan=policy.budget&&v.cost>policy.budget?t('Over budget by QAR ','تجاوز الميزانية بالريال ')+cash(v.cost-policy.budget):''
+ last.range=policy.bands.map(([lo,mid,hi],i)=>['G'+(i+1),cash(lo),cash(mid),cash(hi)])
+ $('bands').innerHTML=table([grade,t('Minimum','الأدنى'),t('Midpoint','المنتصف'),t('Maximum','الأعلى')],last.range)
+ const payByGrade=Array.from({length:9},(_,i)=>detail.filter(r=>r.g===i)).filter(a=>a.length).map(a=>{
+  const sum=a.reduce((s,r)=>s+r.change,0)
+  return [code(a[0].g),a.reduce((s,r)=>s+r.n,0),sum]
+ })
+ const peak=Math.max(1,...payByGrade.map(r=>r[2]))
+ const bars=payByGrade.map(([g,n,x])=>'<div class="cp-bar"><span>'+g+' · '+n+'</span><i><b style="width:'+100*x/peak+'%"></b></i><bdi>'+cash(x)+'</bdi></div>').join('')
+ const references=[...new Set(detail.filter(r=>r.m).map(r=>r.m.source))]
+ $('summary').innerHTML='<h3>'+t('Executive summary · QAR','الملخص التنفيذي · ريال قطري')+'</h3><p>'+esc(scope)+'</p><p>'+last.terms+'</p><div class="cp-kpis">'+last.stats.map(([a,b])=>'<div>'+a+'<bdi>'+b+'</bdi></div>').join('')+'</div><strong>'+plan+'</strong><p>'+note+'</p><h3>'+t('Monthly increase by current grade · staff','الزيادة الشهرية حسب الدرجة الحالية · العدد')+'</h3>'+bars+
+ '<h3>'+t('Grade compression and overlap','تقارب الدرجات وتداخل الأجور')+'</h3><p>'+compare+'</p>'+(comparisons.length?table(compHead,comparisonRows(comparisons.slice(0,12))):'')+(comparisons.length>12?'<p>'+t('First 12 pairs. Export Excel for the full list.','أول 12 زوجًا. صدّر Excel للقائمة الكاملة.')+'</p>':'')+
+ (references.length?'<p>'+source+' · '+esc(references.join(' · '))+'</p>':'')
+ $('lines').innerHTML='<h3>'+t('Review records','مراجعة السجلات')+'</h3>'+grid(select('filter',t('Focus','عرض'))+'<label>'+t('Search ID or job','بحث بالرمز أو المسمى')+'<input type="search" id="cp-find"></label>')+'<div id="cp-body"></div>'
+ options('filter',[t('Flagged','تنبيهات'),t('Missing grades','بدون درجة'),t('Peer gaps','فجوات'),t('Outliers','قيم شاذة'),t('Market data','بيانات السوق')],t('All records','كل السجلات'))
+ $('filter').onchange=$('find').oninput=()=>{page=0;lines()}
+ page=0;lines()
+}
+function lines(){
+ const q=$('find').value.trim().toLowerCase()
+ const a=last.detail.filter(r=>[true,flags(r)!=='—',!r.g,r.flagged,r.outlier,r.m][$('filter').selectedIndex]&&[r.id,r.job].join(' ').toLowerCase().includes(q))
+ const start=page*15
+ $('body').innerHTML=table(labels,a.slice(start,start+15).map(r=>[r.id,r.job+(r.n>1?' × '+r.n:''),code(r.g)+(r.to?' → '+code(r.to):''),cash(r.b),pct(r.gap),pct(r.ratio),cash(r.next),flags(r)]))+
+ '<div class="cp-actions">'+button('prev',t('Previous','السابق'))+(a.length?start+1:0)+'–'+Math.min(start+15,a.length)+' / '+a.length+button('next',t('Next','التالي'))+'</div>'
+ $('prev').disabled=!page;$('next').disabled=start+15>=a.length
+ $('prev').onclick=()=>{page--;lines()};$('next').onclick=()=>{page++;lines()}
+}
+const head=['Employee ID','Company','Department','Job title','Basic QAR','Allowances QAR','Grade','Promote to','Count']
+const marketHead=['Job title','P25','P50','P75','Source / date']
+let reader
+function excel(){
+ if(window.XLSX)return Promise.resolve(window.XLSX)
+ return reader||=new Promise((resolve,reject)=>{
+  const s=document.createElement('script');s.src='/assets/vendor/xlsx-0.18.5.full.min.js'
+  s.onload=()=>resolve(window.XLSX);s.onerror=()=>{reader=null;reject(Error('load'))};document.head.append(s)
+ })
+}
+function sheet(X,book,name,rows){
+ const ws=X.utils.aoa_to_sheet(rows)
+ ws['!cols']=rows[0].map((v,i)=>({wch:Math.min(52,Math.max(16,...rows.slice(0,60).map(r=>String(r[i]??'').length+4)))}))
+ X.utils.book_append_sheet(book,ws,name)
+}
+$('template').onclick=guard(async()=>{
+ const X=await excel(),wb=X.utils.book_new()
+ sheet(X,wb,'Employees',[head])
+ sheet(X,wb,'Market',[marketHead])
+ sheet(X,wb,'Guide',[
+ ['Compensation planning · monthly QAR','تخطيط الرواتب · مبالغ شهرية بالريال'],
+ ['Employees: one row per ID. Count defaults to 1.','صف لكل رمز وظيفي فردي. العدد الافتراضي 1.'],
+ ['Use 0 for no allowance. Grade G1–G8 optional.','أدخل صفرًا دون بدلات. الدرجة اختيارية من G1 إلى G8.'],
+ ['Promote to: higher grade or blank.','درجة الترقية أعلى من الحالية أو فارغة.'],
+ ['Market: unique job title, P25 ≤ P50 ≤ P75, source and date.','السوق: مسمى فريد ومئينات مرتبة ومصدر وتاريخ.'],
+ ['Example only','مثال فقط'],head,['A001','Demo','Sales','Sales rep',5500,1000,'G3','G4',1]])
+ X.writeFile(wb,'Compensation-Template.xlsx')
+})
+$('file').onchange=guard(async()=>{
+ const f=$('file').files[0];if(!f)return
+ $('file').value='';$('file').disabled=true
+ try{
+  if(f.size>20*1024*1024)throw Error('size')
+  const X=await excel(),wb=X.read(await f.arrayBuffer(),{type:'array',sheets:['Employees','Market','Scenario'],cellFormula:false,cellHTML:false,cellText:false})
+  const result=C.importData(X,wb)
+  load(result.rows,result.markets,'excel',result.settings)
+ }finally{$('file').disabled=false}
+})
+$('download').onclick=guard(async()=>{
+ const X=await excel(),wb=X.utils.book_new()
+ if(!last)return
+ const {detail,comparisons,policy}=last
+ sheet(X,wb,'Summary',[[t('Scope','النطاق'),scope],[t('Policy','السياسة'),last.terms],...last.stats])
+ sheet(X,wb,'Employees',[head,...detail.map(r=>[r.id,r.co,r.dept,r.job,r.b/100,r.a/100,r.g?code(r.g):'',r.to?code(r.to):'',r.n])])
+ sheet(X,wb,'Market',[marketHead,...[...new Set(detail.map(r=>r.m).filter(Boolean))].map(m=>[m.job,...m.v.map(v=>v/100),m.source])])
+ sheet(X,wb,'Scenario',[C.fields,[...keys.map(k=>$(k).valueAsNumber),policy.floor,Number(policy.limit)]])
+ sheet(X,wb,'Analysis',[['ID','Current grade','New grade','Peer count','Peer median','Gap %','Basic / P50 %','New basic','Monthly delta','Period delta','Review'],...detail.map(r=>[r.id,code(r.g),code(r.to||r.g),r.peer?.n??0,r.peer?.n>=3?r.peer.mid/100:null,r.gap,r.ratio,r.next/100,r.change/100,r.change*policy.months/100,flags(r)])])
+ sheet(X,wb,'Grades',[['Grade','Min','Mid','Max'],...policy.bands.map((a,i)=>[code(i+1),...a.map(v=>v/100)])])
+ sheet(X,wb,'Compression',[compHead,...comparisonRows(comparisons)])
+ X.writeFile(wb,'Compensation-Scenario.xlsx')
+})
+$('print').onclick=()=>{document.body.classList.add('cp-print');window.print()}
+window.addEventListener('afterprint',()=>document.body.classList.remove('cp-print'))
+window.addEventListener('workforce-changed',()=>{
+ if(['demo','dashboard'].includes(kind)&&!dirty)sync()
+ else $('notice').textContent=t('Dashboard changed. Load its selection to replace this snapshot.','تغيرت بيانات الداشبورد. اضغط قراءة اختياره لتحديث النسخة.')
+})
+if(!dash)document.querySelector('main.scale form').addEventListener('input',()=>{
+ if(kind==='scale')$('notice').textContent=t('Salary model changed. Reload salary groups to update this snapshot.','تغير نموذج الرواتب. أعد قراءة المجموعات لتحديث النسخة.')
+})
+// Explicit, one-time handoff to a same-origin tab. No employee data goes in the URL.
+const lang=ar?'ar':'en'
+const other='/'+lang+(dash?'/tools/salary-scale.html':'/projects/workforce-lab.html')
+$('transfer').onclick=()=>{
+ if(!last)return
+ const settings=[...keys.map(k=>$(k).valueAsNumber),last.policy.floor,Number(last.policy.limit)]
+ const rows=last.detail.map(({id,job,co,dept,g,to,b,a,n})=>({id,job,co,dept,g,to,basic:b/100,allow:a/100,n}))
+ const refs=[...new Set(last.detail.map(r=>r.m).filter(Boolean))]
+ const dest=window.open(other+'?snapshot=1#comp','_blank')
+ if(!dest){$('error').textContent=t('Allow a new tab to transfer the scenario.','اسمح بفتح تبويب جديد لنقل السيناريو.');return}
+ const send=e=>{
+  if(e.origin!==location.origin||e.source!==dest||e.data!=='comp-ready'||dest.closed)return
+  if(dest.location.pathname!==other)return
+  dest.postMessage({type:'comp-snapshot',rows,refs,settings},location.origin)
+  cleanup()
+ }
+ const timer=setTimeout(cleanup,45000)
+ function cleanup(){clearTimeout(timer);window.removeEventListener('message',send)}
+ window.addEventListener('message',send)
+}
+if(window.opener&&location.hash==='#comp'){
+ const from=window.opener
+ const accept=e=>{
+  if(e.origin!==location.origin||e.source!==from||e.data?.type!=='comp-snapshot')return
+  window.removeEventListener('message',accept)
+  window.opener=null
+  try{
+   const {rows,settings,refs}=e.data
+   const mapped=refs.map(m=>C.market(m.job,m.v.map(x=>x/100),m.source))
+   load(C.validate(rows),new Map(mapped.map(m=>[C.key(m.job),m])),'shared',settings)
+   document.getElementById('comp').scrollIntoView()
+  }catch(err){showError(err)}
+ }
+ window.addEventListener('message',accept)
+ from.postMessage('comp-ready',location.origin)
+}
+
+sync()
+})()

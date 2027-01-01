@@ -27,7 +27,7 @@ function fromBook(X,wb){
   return a.slice(1).map(r=>{const o={};h.forEach((k,i)=>{if(k&&!(k in o))o[k]=r[i]});return o})};
  const er=rows('Employees',1).filter(r=>key(r['Employee ID']));if(!er.length)throw Error('empty');
  const ent=new Map(rows('Entitlements').map(r=>[key(r['Employee ID']),r]));
- const emps=er.map(r=>{const id=key(r['Employee ID']),x=ent.get(id)||{};return{id,name:key(r.Name)||id,co:key(r.Company),dept:key(r.Department),job:key(r['Job title']),join:sd(r['Join date']),exit:sd(r['Last working day']),stat:key(r.Status),yrs:num(r['Service years']),bal:num(x['Leave balance']),lq:num(x['Leave value QAR']),eos:num(x['Gratuity QAR']),tk:num(x['Ticket value QAR'])}});
+ const emps=er.map(r=>{const id=key(r['Employee ID']),x=ent.get(id)||{};return{id,basic:r['Basic QAR'],gross:r['Gross QAR'],grade:key(r.Grade),name:key(r.Name)||id,co:key(r.Company),dept:key(r.Department),job:key(r['Job title']),join:sd(r['Join date']),exit:sd(r['Last working day']),stat:key(r.Status),yrs:num(r['Service years']),bal:num(x['Leave balance']),lq:num(x['Leave value QAR']),eos:num(x['Gratuity QAR']),tk:num(x['Ticket value QAR'])}});
  if(emps.some(e=>!e.stat||!e.join))throw Error('calc');
  const unique=(rows)=>new Set(rows.map(x=>x.id.toUpperCase())).size===rows.length
  if(!unique(emps))throw Error('duplicate');
@@ -167,7 +167,24 @@ function paint(full){
  $('title').textContent=M.title;$('unit').textContent=path.length?n.name:M.root.unit;count(n);side();light(n);schedule(true);wires();setTimeout(wires,620);
  cv.setAttribute('aria-label',L('كل نقطة موظف. المضاء: ','Each dot is an employee. Lit: ')+nf(n.ids.size));
 }
-function go(first){who=null;build();if(first!==false&&M.root.kids[0])path=[M.root.kids[0].k];else path=path.filter((k,i)=>cur()[i+1]);layout();t0=performance.now();chrome();paint(true)}
+// Only anonymous keys and contract amounts are needed by the planner.
+window.compFeed=()=>{
+ const pay=new Map(D.pay.map(p=>[p.id,p]))
+ const rows=M.A.map(e=>{
+  const p=pay.get(e.id)
+  const basic=D.sample?p.bas:e.basic
+  const allow=D.sample?p.alw:Math.round((e.gross-basic)*100)/100
+  return {id:e.id,co:e.co,dept:e.dept,job:e.job,basic,allow,g:e.grade}
+ })
+ return {rows,scope:co,kind:D.sample?'demo':'dashboard'}
+}
+let lastData,lastScope
+function go(first){who=null;build();if(first!==false&&M.root.kids[0])path=[M.root.kids[0].k];else path=path.filter((k,i)=>cur()[i+1]);layout();t0=performance.now();chrome();paint(true)
+ if(lastData!==D||lastScope!==co){
+  lastData=D;lastScope=co
+  window.dispatchEvent(new Event('workforce-changed'))
+ }
+}
 function chrome(){
  const other=document.querySelector('.site-header .language-link');if(other)other.href=other.href.split('?')[0]+'?tab='+tab;
  if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+'?tab='+tab+location.hash);

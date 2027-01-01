@@ -1,0 +1,20 @@
+name: HR calculation checks
+on: [pull_request, push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  calculations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate client scripts
+        run: |
+          for file in assets/js/{scale,comp-core,comp,workforce,workforce-data,lab,eos-core,entitlements-core}.js
+          do
+            node --check "$file"
+          done
+      - name: Verify calculations and sample workbook
+        run: node tests/hr-regression.cjs
