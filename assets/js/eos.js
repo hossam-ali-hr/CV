@@ -36,6 +36,7 @@
     excluded: t('Unpaid leave was removed from service at your request. Confirm this is allowed by the contract.', 'استُبعدت الإجازة بدون أجر من مدة الخدمة حسب اختيارك. تأكد من أن العقد يسمح بذلك.')
   };
   const errors = {
+    excludedRange:t('Excluded days exceed the service period.','أيام الاستبعاد تتجاوز مدة الخدمة.'),
     date: t('Enter a complete, valid date.', 'أدخل تاريخًا صحيحًا وكاملًا.'), order: t('The last working day is before the hire date.', 'آخر يوم عمل قبل تاريخ التعيين.'), range: t('Service is longer than 80 years. Check the dates.', 'مدة الخدمة أكثر من 80 سنة. راجع التاريخين.'),
     number: t('Enter a number in the allowed range.', 'أدخل رقمًا ضمن الحد المسموح.'), lastReturn: t('Enter a return date between the hire date and the last day.', 'أدخل تاريخ عودة بين التعيين وآخر يوم.'), choice: t('Choose an option.', 'اختر قيمة.')
   };

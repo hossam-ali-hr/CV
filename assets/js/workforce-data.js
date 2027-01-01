@@ -20,13 +20,19 @@ function sample(){
    for(const t of['QID','Health card','Employment contract',...(job==='Driver'?['Driving licence']:[]),...(dept==='Hospitality'?['Food handler card']:[])]){const left=R()<.035?-(1+(R()*40|0)):5+(R()*690|0);docs.push({id,name:e.name,co:c,dept,type:t,exp:add(asof,left),left,own:'PRO',alert:left<0?'Expired':left<=30?'Urgent':left<=90?'Plan':'Valid'})}
    const ot=R()<.34?Math.round(basic/240*1.25*(4+R()*30)):0,cut=R()<.07?Math.round((basic+alw)/30*(1+(R()*3|0))):0;pay.push({id,co:c,dept,bas:basic,alw,ot,cut,adj:0,net:basic+alw+ot-cut})
   }});
- return{sample:true,asof,emps,leaves,docs,pay,budget,month:new Date(2026,11,1)}
+ // Keep a reproducible set of non-overlapping leave intervals within employment.
+ const joined=new Map(emps.map(e=>[e.id,e.join])),until=new Map()
+ const validLeaves=leaves.sort((a,b)=>a.start-b.start).filter(l=>{
+  if(l.start<joined.get(l.id)||l.start<=until.get(l.id))return false
+  until.set(l.id,l.end);return true
+ })
+ return{sample:true,asof,emps,leaves:validLeaves,docs,pay,budget,month:new Date(2026,11,1)}
 }
 /* month-by-month movement for the small previews */
 function movement(D){
  const y=D.asof.getFullYear();
  return [...Array(12)].map((_,m)=>{const a=new Date(y,m,1),b=new Date(y,m+1,0),inM=d=>d&&d>=a&&d<=b;
-  return{close:D.emps.filter(e=>e.join<=b&&(!e.exit||e.exit>=b)).length,joins:D.emps.filter(e=>inM(e.join)).length,exits:D.emps.filter(e=>inM(e.exit)).length}});
+  return{close:D.emps.filter(e=>e.join<=b&&(!e.exit||e.exit>=b)).length,joins:D.emps.filter(e=>inM(e.join)).length,exits:D.emps.filter(e=>e.exit&&inM(add(e.exit,1))).length}});
 }
 window.WorkforceSample={create:sample,movement};
 })();

@@ -3,16 +3,17 @@
 const ar=document.documentElement.lang==='ar', t=(a,b)=>ar?a:b;
 const num=(v,d=0)=>new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
 const usd=t(' ر.ق',' QAR');
+const units=x=>Math.round(x*100);
 const formulas={
  turnover:([a,b,c])=>a+b?200*c/(a+b):null,
- absence:([a,b,c])=>a>c&&b<=a-c?100*b/(a-c):null,
+ absence:([a,b,c])=>units(a)>units(c)&&units(b)<=units(a)-units(c)?100*units(b)/(units(a)-units(c)):null,
  hiring:([a,b,c])=>c?(a+b)/c:null,
  offers:([a,b])=>a+b?100*a/(a+b):null,
  payroll:([a,b,c])=>a+b>=0?(Math.round(c*100)-Math.round(a*100)-Math.round(b*100))/100:null,
  raises:([a,b,c])=>c<=12?a*b*c/100:null,
  renewals:([a,b,c])=>a*b+c,
- training:([a,b,c])=>b+c?100*(a-b-c)/(b+c):null,
- capacity:([a,b,c])=>c?Math.ceil(a*b/(60*c)):null
+ training:([a,b,c])=>b+c?100*(units(a)-units(b)-units(c))/(units(b)+units(c)):null,
+ capacity:([a,b,c])=>c?Math.ceil(a*units(b)/(60*units(c))):null
 };
 for(const form of document.querySelectorAll('[data-model]')){
  const fields=[...form.querySelectorAll('input')],result=form.querySelector('output');

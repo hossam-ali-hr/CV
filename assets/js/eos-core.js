@@ -10,9 +10,10 @@
   // Whole years, months and days between two dates; the end is exclusive.
   function span(a, b) {
     const [y1, m1, d1] = a.split('-').map(Number), [y2, m2, d2] = b.split('-').map(Number);
-    let months = (y2 - y1) * 12 + m2 - m1, days = d2 - d1;
-    if (days < 0) { months--; days += new Date(Date.UTC(y2, m2 - 1, 0)).getUTCDate(); }
-    return { years: Math.floor(months / 12), months: months % 12, days: Math.max(0, days) };
+    let months=(y2-y1)*12+m2-m1;
+    const anchor=n=>Date.UTC(y1,m1-1+n,Math.min(d1,new Date(Date.UTC(y1,m1+n,0)).getUTCDate()));
+    if(anchor(months)>stamp(b))months--;
+    return {years:Math.floor(months/12),months:months%12,days:(stamp(b)-anchor(months))/864e5};
   }
 
   function settle(raw) {
@@ -25,9 +26,11 @@
     if (!REASONS.includes(d.reason)) fail('reason', 'choice');
     number('basic', 0.01, 1e7); number('eosDays', 21, 366); number('excludedDays', 0, 20000);
     const until = nextDay(d.end), daily = d.basic / 30;
-    const total = base.serviceYears(d.start, until);
-    if (total > 80) fail('end', 'range');
-    const years = Math.max(0, total - d.excludedDays / 365), eligible = years >= 1 - 1e-9, dismissed = d.reason === 'dismissal';
+    const serviceDays = (stamp(d.end)-stamp(d.start))/864e5+1;
+    if (d.end > '9999-12-30' || base.serviceYears(d.start,until) > 80) fail('end','range');
+    if (d.excludedDays > serviceDays) fail('excludedDays','excludedRange');
+    const total = serviceDays/365;
+    const years = (serviceDays-d.excludedDays)/365, eligible = years >= 1 - 1e-9, dismissed = d.reason === 'dismissal';
     const lines = [], notes = [];
     const add = (key, amount, facts) => lines.push({ key, amount: round(amount), ...facts });
 
