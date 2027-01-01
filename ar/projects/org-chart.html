@@ -7,8 +7,8 @@
 <meta property="og:title" content="الهيكل التنظيمي التفاعلي | حسام علي"><meta property="og:description" content="ارسم الهيكل التنظيمي من Excel، وراجع التسلسل الإداري وعدد المرؤوسين، وعدّل فرق العمل داخل متصفحك.">
 <meta property="og:image" content="https://hossamaly.com/assets/images/social-ar.jpg">
 <link rel="icon" href="/assets/images/favicon.svg"><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&amp;family=Markazi+Text:wght@600;700&amp;display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/assets/css/portfolio.css?v=2"><link rel="stylesheet" href="/assets/css/org.css">
-<script defer src="/assets/js/org.js"></script>
+<link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/assets/css/portfolio.css?v=2"><link rel="stylesheet" href="/assets/css/org.css?v=2">
+<script defer src="/assets/js/org.js?v=2"></script>
 </head><body class="tools-page">
 <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
 <header class="site-header">
@@ -25,22 +25,24 @@
 <main id="main" class="org">
 <div class="org-head"><div><a href="/ar/projects/">المشروعات</a> / <a href="/ar/projects/workforce-lab.html">لوحة القوى العاملة</a>
 <h1>الهيكل التنظيمي</h1></div>
-<div class="actions"><button id="blank">هيكل جديد</button><button id="template">قالب Excel</button>
-<input type="file" hidden accept=".xlsx" id="file"><button id="load">استيراد Excel</button><button id="save" class="primary">تصدير Excel</button></div></div>
+<div class="actions"><button id="blank" class="primary">القوالب وهيكل جديد</button>
+<input type="file" hidden accept=".xlsx" id="file"><button id="load">استيراد Excel</button><button id="save">تصدير Excel</button></div></div>
 <noscript>فعّل JavaScript لعرض الهيكل</noscript>
 <div id="notice" role="status"></div>
 <div id="facts"></div>
 <section class="board" aria-label="الهيكل التنظيمي">
 <div class="tools"><span id="source"></span><input id="search" type="search" autocomplete="off" placeholder="ابحث بالاسم أو الرقم أو الوظيفة" aria-label="بحث">
 <select id="company" aria-label="الشركة"></select><select id="dept" aria-label="القسم"></select>
-<button id="reset">الرئيسية</button><button id="undo">تراجع</button><button id="print">طباعة / PDF</button></div>
+<span id="views" role="group" aria-label="طريقة العرض"></span><button id="reset">الرئيسية</button><button id="undo">تراجع</button><button id="image">صورة PNG</button><button id="print">طباعة / PDF</button></div>
 <nav id="chain" aria-label="التسلسل الإداري"></nav>
 <div id="diagram"></div></section>
-<p class="note">اختر بطاقة لاستكشاف الفريق. التعديلات داخل هذه الصفحة فقط. صدّر الملف قبل المغادرة أو تغيير اللغة.</p>
+<p class="note">اختر بطاقة لاستكشاف الفريق، أو افتح «مخطط» لرؤية الهيكل كاملًا. التعديلات داخل هذه الصفحة فقط. صدّر الملف قبل المغادرة أو تغيير اللغة.</p>
 <details><summary>طريقة إعداد الملف وقراءة المؤشرات</summary>
+<p>للوظيفة غير المشغولة، اكتب «شاغر» في خانة الاسم. لا تُحسب الوظائف الشاغرة ضمن عدد الموظفين، وتدخل في المديرين ومتوسط المرؤوسين والإجمالي.</p>
 <p>استخدم قالب Excel أو ورقة Employees من HR Toolkit. أضف Manager ID في صف العناوين الثامن، واكتب رقم المدير كما هو في Employee ID. اترك الخانة فارغة لرأس الهيكل. عند غياب العمود بالكامل، تظهر السجلات للمراجعة. يستورد النظام الموظفين النشطين فقط من HR Toolkit.</p>
 <p>الأرقام العلوية تخص الملف بالكامل. البحث والفلاتر يحددان دليل الموظفين. العدد المباشر يشمل من يرفعون تقاريرهم للشخص، والإجمالي يشمل كل المستويات تحته. لا تُرفع البيانات إلى خادم.</p></details>
 <dialog id="editor"><form id="form"><h2 id="formtitle"></h2><div id="fields"></div><p id="error" role="alert"></p><div class="actions"><button type="submit" class="primary">حفظ</button><button type="button" id="cancel">إلغاء</button><button type="button" id="remove">حذف</button></div></form></dialog>
+<dialog id="start" aria-labelledby="starttitle"><div class="start-head"><div><h2 id="starttitle">اختر نقطة البداية</h2><p>تُفتح القوالب بوظائف شاغرة. عدّل كل بطاقة باسم الموظف، أو نزّل ملف Excel واملأه.</p></div><button type="button" id="shut">إغلاق</button></div><ul id="templates"></ul></dialog>
 </main><footer class="site-footer">
 <div class="container">
 <div class="footer-grid">

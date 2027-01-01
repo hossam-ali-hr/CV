@@ -7,8 +7,8 @@
 <meta property="og:title" content="Interactive Org Chart Builder | Hossam Ali"><meta property="og:description" content="Build an interactive org chart from Excel, review reporting lines and team sizes, and reorganise teams in your browser.">
 <meta property="og:image" content="https://hossamaly.com/assets/images/social-en.jpg">
 <link rel="icon" href="/assets/images/favicon.svg"><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/assets/css/portfolio.css?v=2"><link rel="stylesheet" href="/assets/css/org.css">
-<script defer src="/assets/js/org.js"></script>
+<link rel="stylesheet" href="/assets/css/main.css"><link rel="stylesheet" href="/assets/css/portfolio.css?v=2"><link rel="stylesheet" href="/assets/css/org.css?v=2">
+<script defer src="/assets/js/org.js?v=2"></script>
 </head><body class="tools-page">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
@@ -25,22 +25,24 @@
 <main id="main" class="org">
 <div class="org-head"><div><a href="/en/projects/">Projects</a> / <a href="/en/projects/workforce-lab.html">Workforce dashboard</a>
 <h1>Organisation chart</h1></div>
-<div class="actions"><button id="blank">New chart</button><button id="template">Excel template</button>
-<input type="file" hidden accept=".xlsx" id="file"><button id="load">Import Excel</button><button id="save" class="primary">Export Excel</button></div></div>
+<div class="actions"><button id="blank" class="primary">Templates and new chart</button>
+<input type="file" hidden accept=".xlsx" id="file"><button id="load">Import Excel</button><button id="save">Export Excel</button></div></div>
 <noscript>Enable JavaScript to display the chart.</noscript>
 <div id="notice" role="status"></div>
 <div id="facts"></div>
 <section class="board" aria-label="Org chart">
 <div class="tools"><span id="source"></span><input id="search" type="search" autocomplete="off" placeholder="Search name, ID or role" aria-label="Search">
 <select id="company" aria-label="Company"></select><select id="dept" aria-label="Department"></select>
-<button id="reset">Home</button><button id="undo">Undo</button><button id="print">Print / PDF</button></div>
+<span id="views" role="group" aria-label="View"></span><button id="reset">Home</button><button id="undo">Undo</button><button id="image">PNG image</button><button id="print">Print / PDF</button></div>
 <nav id="chain" aria-label="Reporting path"></nav>
 <div id="diagram"></div></section>
-<p class="note">Select a card to explore its team. Changes stay in this tab. Export before leaving or switching languages.</p>
+<p class="note">Select a card to explore its team, or open Chart to see the whole structure. Changes stay in this tab. Export before leaving or switching languages.</p>
 <details><summary>Workbook format and metrics</summary>
+<p>For an open position, enter “Vacant” as the name. Vacant positions are left out of the employee count but included in managers, average reports and totals.</p>
 <p>Use the Excel template or HR Toolkit’s Employees sheet. Add Manager ID in header row 8 and use the exact Employee ID of the manager. Leave it blank for a top-level role. Without the column, records need review. Only active HR Toolkit employees are imported.</p>
 <p>Totals cover the entire file. Filters search the directory. Direct reports are one level down. Total reports include all descendants. No workbook is sent to a server.</p></details>
 <dialog id="editor"><form id="form"><h2 id="formtitle"></h2><div id="fields"></div><p id="error" role="alert"></p><div class="actions"><button type="submit" class="primary">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="remove">Delete</button></div></form></dialog>
+<dialog id="start" aria-labelledby="starttitle"><div class="start-head"><div><h2 id="starttitle">Choose a starting point</h2><p>Templates open with vacant positions. Add a name to each card, or download the Excel file and fill it in.</p></div><button type="button" id="shut">Close</button></div><ul id="templates"></ul></dialog>
 </main><footer class="site-footer">
 <div class="container">
 <div class="footer-grid">

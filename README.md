@@ -174,3 +174,7 @@ items excluded in the on-page scope still require separate review.
 ## End-of-service calculator
 
 `tools/end-of-service-calculator.html` uses `assets/js/eos-core.js` (arithmetic) and `assets/js/eos.js` (page). Run `node scripts/check_eos.cjs` after changing either one. `leave-eos-calculator.html` keeps its address and now covers leave settlements only.
+
+## Org chart
+
+`projects/org-chart.html` uses `assets/js/org.js` and `assets/css/org.css`. Ready-made structures live in `assets/templates/org/starters.json`; the page reads that file directly. After editing it, run `python scripts/build_org_templates.py` (needs XlsxWriter) to rebuild the Excel templates, then run `tests/org-browser.py`.
