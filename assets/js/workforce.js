@@ -29,7 +29,7 @@ function fromBook(X,wb,ar){
   return a.slice(1).map(r=>{const o={};h.forEach((k,i)=>{if(k&&!(k in o))o[k]=r[i]});return o})};
  const er=rows('Employees',1).filter(r=>key(r['Employee ID']));if(!er.length)throw Error('empty');
  const entries=rows('Entitlements').filter(r=>key(r['Employee ID']));const ent=new Map(entries.map(r=>[key(r['Employee ID']),r]));
- const emps=er.map(r=>{const id=key(r['Employee ID']),x=ent.get(id)||{};return{id,basic:r['Basic QAR'],gross:r['Gross QAR'],grade:key(r.Grade),name:key(r.Name)||id,co:key(r.Company),dept:key(r.Department),job:key(r['Job title']),join:sd(r['Join date']),reason:key(r['Exit reason']),exit:sd(r['Last working day']),stat:key(r.Status),yrs:num(r['Service years']),incomplete:!['Gratuity QAR','Leave value QAR','Ticket value QAR'].every(k=>Number.isFinite(x[k])),bal:num(x['Leave balance']),lq:num(x['Leave value QAR']),eos:num(x['Gratuity QAR']),tk:num(x['Ticket value QAR'])}});
+ const emps=er.map(r=>{const id=key(r['Employee ID']),x=ent.get(id)||{};return{id,manager:Object.hasOwn(r,'Manager ID')?key(r['Manager ID']):null,basic:r['Basic QAR'],gross:r['Gross QAR'],grade:key(r.Grade),name:key(r.Name)||id,co:key(r.Company),dept:key(r.Department),job:key(r['Job title']),join:sd(r['Join date']),reason:key(r['Exit reason']),exit:sd(r['Last working day']),stat:key(r.Status),yrs:num(r['Service years']),incomplete:!['Gratuity QAR','Leave value QAR','Ticket value QAR'].every(k=>Number.isFinite(x[k])),bal:num(x['Leave balance']),lq:num(x['Leave value QAR']),eos:num(x['Gratuity QAR']),tk:num(x['Ticket value QAR'])}});
  if(emps.some(e=>!e.stat||!e.join))throw Error('calc');
  const unique=(rows)=>new Set(rows.map(x=>x.id.toUpperCase())).size===rows.length
  if(entries.length!==ent.size||!unique(emps))throw Error('duplicate');
@@ -528,7 +528,29 @@ const jump=document.createElement('select')
 jump.setAttribute('aria-label',nav.getAttribute('aria-label'))
 jump.innerHTML=spaces.map(([k,a,e])=>`<option value="${k}">${L(a,e)}</option>`).join('')+`<option value="salary">${L('هيكل الرواتب','Salary structure')} ↗</option>`
 nav.prepend(jump)
-jump.onchange=()=>{if(jump.value==='salary'){jump.value=view;nav.lastElementChild.click()}else navigate(jump.value)}
+const orgLink=document.createElement('a')
+orgLink.href='/'+lang+'/projects/org-chart.html'
+orgLink.target='_blank';orgLink.rel='noopener'
+orgLink.textContent=L('الهيكل التنظيمي','Org chart')+' ↗'
+nav.lastElementChild.before(orgLink)
+jump.add(new Option(orgLink.textContent,'org'))
+orgLink.onclick=e=>{
+ if(D.sample)return
+ e.preventDefault()
+ if(!M.A.length){$('msg').textContent=L('لا يوجد موظفون نشطون في التحديد.','No active employees in scope.');return}
+ if(!confirm(L('فتح نسخة من الأرقام والأسماء والوظائف والشركات والأقسام والمديرين للتحديد الحالي في تبويب جديد؟ لا تُنقل الرواتب.','Open a copy of selected IDs, names, jobs, companies, departments and manager IDs in a new tab? Pay is excluded.')))return
+ const data=M.A.map(({id,name,job,co,dept,manager})=>({id,name,job,co,dept,manager:manager??null}))
+ const dest=window.open(orgLink.href+'#selection','_blank')
+ if(!dest){$('msg').textContent=L('اسمح بفتح تبويب جديد.','Allow a new tab.');return}
+ const send=e=>{
+  if(e.origin!==location.origin||e.source!==dest||e.data!=='org-ready')return
+  window.removeEventListener('message',send)
+  if(!dest.closed&&dest.location.pathname===orgLink.pathname)dest.postMessage({type:'org-data',rows:data},location.origin)
+ }
+ window.addEventListener('message',send)
+ setTimeout(()=>window.removeEventListener('message',send),20000)
+}
+jump.onchange=()=>{if(jump.value==='org'){jump.value=view;orgLink.click()}else if(jump.value==='salary'){jump.value=view;nav.lastElementChild.click()}else navigate(jump.value)}
 nav.onclick=e=>{if(e.target.dataset.space&&!e.ctrlKey&&!e.metaKey){e.preventDefault();navigate(e.target.dataset.space)}}
 $('summary').querySelector('.suite-nav').addEventListener('click',e=>{
  const item=e.target.closest('a')
