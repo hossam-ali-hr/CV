@@ -11,6 +11,10 @@ with sync_playwright() as p:
         page.goto(f'http://127.0.0.1:8822/{lang}/projects/workforce-lab.html')
         assert page.inner_text('#wf-big')=='440'
         assert page.evaluate('document.body.scrollWidth')<=width
+        assert '13.4' in page.inner_text('#wf-forecast'),page.inner_text('#wf-forecast')
+        page.click('#wf-ai')
+        page.wait_for_function("!document.querySelector('#wf-ai').disabled")
+        assert page.inner_text('#wf-draft')
         page.select_option('#wf-co','Company A')
         page.select_option('#wf-compare','Company B')
         assert page.inner_text('#wf-big')=='118' and '92' in page.inner_text('#wf-kpis')
@@ -29,6 +33,29 @@ with sync_playwright() as p:
         page.set_input_files('#wf-file','assets/templates/HR-Toolkit-Pro-Sample.xlsx')
         page.wait_for_function("!document.querySelector('#wf-file').disabled")
         assert page.inner_text('#wf-big')=='16' and '97,311.78' in page.inner_text('#wf-kpis')
+        page.set_input_files('#wf-prior','assets/templates/HR-Toolkit-Pro-Sample.xlsx')
+        page.wait_for_function("!document.querySelector('#wf-loadprior').disabled")
+        assert page.inner_text('#wf-priorstatus') and not page.is_visible('#wf-clearprior')
+        import zipfile,io,re
+        buf=io.BytesIO()
+        with zipfile.ZipFile('assets/templates/HR-Toolkit-Pro-Sample.xlsx') as src,zipfile.ZipFile(buf,'w') as dst:
+            for name in src.namelist():
+                data=src.read(name)
+                if name=='xl/worksheets/sheet9.xml':
+                    data=re.sub(rb'(<c r="C7"[^>]*>.*?<v>)46357(</v>)',rb'\g<1>46327\2',data)
+                    data=data.replace(b'<v>9000</v>',b'<v>8900</v>',1).replace(b'<v>12300</v>',b'<v>12200</v>',2)
+                dst.writestr(name,data)
+        page.set_input_files('#wf-prior',dict(name='prior.xlsx',mimeType='application/octet-stream',buffer=buf.getvalue()))
+        page.wait_for_function("!document.querySelector('#wf-loadprior').disabled")
+        assert '+100 QAR' in page.inner_text('#wf-variance'),page.inner_text('#wf-priorstatus')
+        page.evaluate("""Object.defineProperty(window,'LanguageModel',{configurable:true,value:{
+          availability:async()=> 'available',create:async()=>({prompt:async text=>{window.sent=text;return 'TEST DRAFT'},destroy(){}})
+        }})""")
+        page.click('#wf-ai')
+        assert 'TEST DRAFT' in page.inner_text('#wf-draft')
+        assert 'netChangeQAR":100' in page.evaluate('window.sent') and 'E001' not in page.evaluate('window.sent')
+        page.click('#wf-clearprior')
+        assert not page.inner_text('#wf-draft')
         if lang=='en':
             page.add_script_tag(url='/assets/vendor/xlsx-0.18.5.full.min.js')
             for count in [500,5000,10000,-1]:

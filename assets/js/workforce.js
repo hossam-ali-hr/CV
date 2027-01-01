@@ -29,7 +29,7 @@ function fromBook(X,wb,ar){
   return a.slice(1).map(r=>{const o={};h.forEach((k,i)=>{if(k&&!(k in o))o[k]=r[i]});return o})};
  const er=rows('Employees',1).filter(r=>key(r['Employee ID']));if(!er.length)throw Error('empty');
  const entries=rows('Entitlements').filter(r=>key(r['Employee ID']));const ent=new Map(entries.map(r=>[key(r['Employee ID']),r]));
- const emps=er.map(r=>{const id=key(r['Employee ID']),x=ent.get(id)||{};return{id,basic:r['Basic QAR'],gross:r['Gross QAR'],grade:key(r.Grade),name:key(r.Name)||id,co:key(r.Company),dept:key(r.Department),job:key(r['Job title']),join:sd(r['Join date']),exit:sd(r['Last working day']),stat:key(r.Status),yrs:num(r['Service years']),incomplete:!['Gratuity QAR','Leave value QAR','Ticket value QAR'].every(k=>Number.isFinite(x[k])),bal:num(x['Leave balance']),lq:num(x['Leave value QAR']),eos:num(x['Gratuity QAR']),tk:num(x['Ticket value QAR'])}});
+ const emps=er.map(r=>{const id=key(r['Employee ID']),x=ent.get(id)||{};return{id,basic:r['Basic QAR'],gross:r['Gross QAR'],grade:key(r.Grade),name:key(r.Name)||id,co:key(r.Company),dept:key(r.Department),job:key(r['Job title']),join:sd(r['Join date']),reason:key(r['Exit reason']),exit:sd(r['Last working day']),stat:key(r.Status),yrs:num(r['Service years']),incomplete:!['Gratuity QAR','Leave value QAR','Ticket value QAR'].every(k=>Number.isFinite(x[k])),bal:num(x['Leave balance']),lq:num(x['Leave value QAR']),eos:num(x['Gratuity QAR']),tk:num(x['Ticket value QAR'])}});
  if(emps.some(e=>!e.stat||!e.join))throw Error('calc');
  const unique=(rows)=>new Set(rows.map(x=>x.id.toUpperCase())).size===rows.length
  if(entries.length!==ent.size||!unique(emps))throw Error('duplicate');
@@ -242,14 +242,14 @@ $('q').oninput=e=>{const s=e.target.value.trim().toLowerCase();$('hits').innerHT
 $('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('[data-e]')?.click();if(e.key==='Escape')$('hits').innerHTML=''};
 $('hits').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const id=b.dataset.e;if(co&&M.byId.get(id).co!==co){co='';go()}who=id;$('hits').innerHTML='';$('q').value='';paint()};
 const readBook=(buf)=>new Promise((resolve,reject)=>{
- const w=new Worker('/assets/js/workforce.js?v=suite4')
+ const w=new Worker('/assets/js/workforce.js?v=suite5')
  const finish=(d)=>{w.terminate();d.result?resolve(d.result):reject(Error(d.error||'lib'))}
  w.onmessage=e=>finish(e.data);w.onerror=()=>finish({})
  w.postMessage({buf,ar:lang==='ar'},[buf])
 })
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const say=(a,b)=>$('msg').textContent=L(a,b);say('جارٍ قراءة الملف، قد يستغرق ذلك عدة ثوانٍ…','Reading the file, this can take a few seconds…');
  e.target.disabled=true
- try{const d=await readBook(await f.arrayBuffer());dept=compare='';period=11;d.file=f.name;stop();D=d;co='';tab='people';$('q').value='';$('hits').replaceChildren();$('msg').textContent='';go()}
+ try{const d=await readBook(await f.arrayBuffer());dept=compare='';period=11;d.file=f.name;stop();prior=null;$('priorstatus').textContent='';D=d;co='';tab='people';$('q').value='';$('hits').replaceChildren();$('msg').textContent='';go()}
  catch(x){const m=String(x.message||x);if(m==='missing')say('راجع الشركة وتواريخ انتهاء المستندات.','Check company names and document expiry dates.');else if(m==='duplicate')say('رقم موظف مكرر في سجل الموظفين أو المستحقات أو مسير الرواتب. لم يتم استيراد الملف.','Duplicate employee ID in Employees, Entitlements or Payroll Run. Import cancelled.');else if(m==='pay')say('راجع أرقام الموظفين والشركات ومطابقة صافي الراتب مع بنوده. لم يتم استيراد الملف.','Check payroll IDs, companies and net pay against the components. Import cancelled.');else if(m==='empty')say('لا يوجد موظفون في الملف. أضفهم في تبويب Employees واحفظ، ثم افتحه مجددًا.','No employees in this file. Add them in the Employees sheet, save, then open it again.');else if(m==='calc')say('لا توجد نتائج محفوظة للمعادلات. افتح الملف في Excel واحفظه، ثم أعد المحاولة.','The formulas have no saved results. Open the file in Excel, save it, then try again.');else if(/password|encrypt/i.test(m))say('الملف محمي بكلمة مرور للفتح. احفظ نسخة بدونها ثم أعد المحاولة.','This file needs a password to open. Save a copy without it, then try again.');else if(m==='lib')say('تعذّر تحميل قارئ Excel. تحقق من الاتصال ثم أعد المحاولة.','The Excel reader did not load. Check your connection and try again.');else say('الملف ليس بصيغة HR Toolkit. اختر HR-Toolkit-Pro.xlsx بعد حفظه.','This is not an HR Toolkit file. Choose HR-Toolkit-Pro.xlsx after saving it.')}
  e.target.disabled=false;e.target.value=''};
 // Document follow-up uses the same node as the dial, including category drill-down.
@@ -370,6 +370,7 @@ function overview(){
   if(out)notes.push(nf(out)+L(' رواتب صافية خارج النطاق الإحصائي (1.5 × IQR). راجع اختلاف الوظائف.',' net payments outside 1.5 × IQR fences. Check role mix.'))
  }
  const quality=[...a.missing,a.partial&&L('مستحقات ناقصة ','Incomplete entitlements ')+a.partial,a.at(D.asof)!==a.active.length&&L('راجع تواريخ الخدمة','Review service dates'),b&&!b.staff.length&&L('لا توجد سجلات للمقارنة','No matching comparison records')].filter(Boolean)
+ reporting(a)
  $('analysis').innerHTML=`<div><strong>${L('حركة الموظفين','Staff movement')} · ${m.label}</strong>
  <p>${L('البداية ','Open ')}${m.opening} · ${L('تعيينات ','Hires ')}${m.hires} · ${L('مغادرات ','Exits ')}${m.exits} · ${L('النهاية ','Close ')}${m.close}${m.other!=null?' · '+esc(compare)+' '+m.other:''}</p>
  <div dir="ltr" class="suite-bars">${bars}</div><div dir="ltr" class="suite-axis"><span>${months[0].label}</span><span>${months[11].label}</span></div></div>
@@ -377,6 +378,129 @@ function overview(){
  ${notes.map(s=>'<p>• '+s+'</p>').join('')}
  <p>${L('آخر 12 شهرًا','Last 12 months')} · ${a.hires} ${L('تعيين','hires')} · ${a.exits} ${L('مغادرة','exits')}</p>
  <small>${L('سجلات الرواتب','Payroll rows')} ${a.pay.length} · ${L('سجلات الموظفين','Staff records')} ${a.staff.length} ${quality.length?' · ⚠ '+esc(quality.join(' · ')):''}</small></div>`
+}
+
+// Store only the payroll fields needed for the selected comparison.
+let prior=null,revision=0
+$('analysis').insertAdjacentHTML('afterend',`
+<details id="wf-insights" open>
+<summary>${L('تحليل الرواتب وتوقع المغادرات','Payroll changes & exit outlook')}</summary>
+<div class="ins-grid">
+<div><strong>${L('مقارنة صافي الرواتب','Net payroll comparison')} · QAR</strong>
+<div id="wf-variance"></div>
+<div class="ins-actions"><button id="wf-loadprior"></button><button id="wf-clearprior">${L('إزالة المقارنة','Clear comparison')}</button></div>
+<input hidden type="file" accept=".xlsx" id="wf-prior">
+<p role="status" id="wf-priorstatus"></p></div>
+<div><strong>${L('توقعات 90 يومًا','90-day outlook')}</strong>
+<div id="wf-forecast"></div></div>
+</div>
+<div class="ins-brief"><strong>${L('موجز للإدارة','Management brief')}</strong>
+<p id="wf-brief"></p><button id="wf-ai">${L('صياغة بالذكاء الاصطناعي على الجهاز','Draft with on-device AI')}</button>
+<p role="status" id="wf-draft"></p></div>
+</details>`)
+const monthID=d=>d&&Number.isFinite(+d)?d.getFullYear()*12+d.getMonth():null
+const monthText=d=>mon(d)+' '+d.getFullYear()
+$('loadprior').onclick=()=>$(D.sample?'file':'prior').click()
+$('clearprior').onclick=()=>{prior=null;$('priorstatus').textContent='';overview()}
+$('prior').onchange=async e=>{
+ const input=e.target,file=input.files[0],current=D
+ if(!file)return
+ const status=$('priorstatus')
+ $('loadprior').disabled=true
+ status.textContent=L('جارٍ التحقق…','Checking…')
+ try{
+  const previous=await readBook(await file.arrayBuffer())
+  if(current!==D)return
+  if(!previous.pay.length||!monthID(previous.month)||monthID(previous.month)>=monthID(D.month)){
+   status.textContent=L('اختر مسيرًا غير فارغ لشهر أقدم من الشهر الحالي.','Select a non-empty payroll from an earlier month.')
+   return
+  }
+  prior={month:previous.month,pay:previous.pay.map(({co,dept,net,ot})=>({co,dept,net,ot}))}
+  status.textContent=''
+  overview()
+ }catch{
+  if(current===D)status.textContent=L('تعذر التحقق من مسير HR Toolkit السابق. راجع الملف والمعادلات.','Cannot verify prior HR Toolkit payroll. Check workbook and formulas.')
+ }finally{input.value='';$('loadprior').disabled=false}
+}
+// Estimate the next 90 days from historical person-days, including leavers.
+// Hold out the latest 90 days to show a retrospective check, not a confidence interval.
+function outlook(a){
+ const serial=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/day
+ const end=serial(D.asof)+1
+ const rows=a.staff.map(e=>({start:serial(e.join),stop:e.exit?serial(e.exit)+1:Infinity,reason:e.reason}))
+ const left=rows.filter(r=>r.stop<=end&&r.stop>end-365)
+ const voluntary=left.length>0&&left.every(r=>r.reason)
+ const name=voluntary?L('استقالات','resignations'):L('مغادرات بكل الأسباب','all exits')
+ const windowStats=(from,to)=>{
+  let days=0,events=0
+  for(const r of rows){
+   days+=Math.max(0,Math.min(to,r.stop)-Math.max(from,r.start))
+   if(r.stop>from&&r.stop<=to&&(!voluntary||/^(resignation|استقالة)$/i.test(r.reason)))events++
+  }
+  return {days,events}
+ }
+ const year=windowStats(end-365,end),train=windowStats(end-365,end-90),test=windowStats(end-90,end)
+ const valid=a.active.length>=10&&year.days>=3650&&year.events>=5&&a.at(D.asof)===a.active.length&&
+  rows.some(r=>r.start<=end-365&&r.stop>end-365)&&!rows.some(r=>r.stop<=r.start)&&
+  !a.staff.some(x=>x.stat==='Left'&&!x.exit)
+ const estimate=valid?year.events/year.days*90*a.active.length:null
+ const check=valid&&train.events>=3&&test.days?train.events/train.days*test.days:null
+ return {name,estimate,check,actual:test.events,events:year.events}
+}
+function reporting(a){
+ const version=++revision
+ const f=outlook(a),forecast=$('forecast'),variance=$('variance')
+ const lines=[L(`خلال 12 شهرًا انضم ${a.hires} وغادر ${a.exits}.`,`In 12 months, ${a.hires} joined and ${a.exits} left.`)]
+ const facts={active:a.active.length,hires12m:a.hires,exits12m:a.exits}
+ forecast.innerHTML=`<b>${f.estimate===null?'—':nf(f.estimate,1)} · ${f.name}</b>
+ <p>${L('آخر 365 يومًا','Last 365 days')} · ${f.events} ${f.name}</p>
+ <p>${f.estimate===null?L('يلزم 10 موظفين نشطين على الأقل، وتغطية سنة بمتوسط 10 موظفين و5 حالات على الأقل. راجع التواريخ أيضًا.','Requires 10 active staff, a year averaging 10 staff, at least 5 events and consistent dates.'):L('تقدير 90 يومًا بافتراض ثبات عدد الفريق ومعدل المغادرات لكل يوم تقويمي من مدة الخدمة.','90-day estimate at current staffing and a constant event rate per calendar day of employment.')}</p>
+ ${f.check===null?'':'<p>'+L('اختبار آخر 90 يومًا باستخدام أيام الخدمة الفعلية · المتوقع ','Last 90 days at actual exposure · expected ')+nf(f.check,1)+L('، الفعلي ',', observed ')+f.actual+'</p>'}
+ <small>${L('يتطلب سجلًا كاملًا للمغادرين. تُحسب الاستقالات وحدها عند اكتمال الأسباب (Resignation أو استقالة).','Requires complete leaver history. Counts resignations alone when all reasons are present (Resignation or استقالة).')}</small>`
+ if(f.estimate!==null)lines.push(L(`تقدير 90 يومًا · ${nf(f.estimate,1)} (${f.name}).`,`90-day estimate · ${nf(f.estimate,1)} (${f.name}).`))
+ $('loadprior').textContent=D.sample?L('افتح ملف الشهر الحالي','Open current workbook'):L('اختر ملف شهر سابق','Select earlier workbook')
+ $('loadprior').disabled=!D.sample&&(!monthID(D.month)||!D.pay.length)
+ $('clearprior').hidden=!prior
+ variance.innerHTML='<p>'+L('اختر ملفين من HR Toolkit لنفس الجهة، الأحدث أولًا. المقارنة حسب الشركة والقسم المحددين.','Use two HR Toolkit files for the same organisation, latest first. Comparison follows the main company and department filters.')+'</p>'
+ if(!D.sample&&!prior)variance.innerHTML+='<b>'+(monthID(D.month)&&D.pay.length?monthText(D.month):L('تحقق من تاريخ المسير وسجلاته','Check payroll date and rows'))+'</b>'
+ if(prior){
+  const before=prior.pay.filter(x=>(!co||co===x.co)&&(!dept||dept===x.dept)),after=a.pay
+  if(!before.length||!after.length)variance.textContent=L('لا توجد سجلات مطابقة في أحد الشهرين.','One month has no matching rows.')
+  else{
+   const totals=r=>Math.round(sum(r,x=>x.net)*100)/100
+   const old=totals(before),now=totals(after),delta=Math.round((now-old)*100)/100
+   const signed=n=>(n>0?'+':'')+nf(n,2)
+   const change=old>0?pct(delta,old):'—'
+   const rows=[[L('الفترة','Period'),monthText(prior.month),monthText(D.month)],[L('السجلات','Rows'),before.length,after.length],[L('الصافي','Net'),nf(old,2),nf(now,2)],[L('متوسط الصافي','Mean net'),nf(old/before.length,2),nf(now/after.length,2)],[L('الإضافي','Overtime'),nf(sum(before,x=>x.ot),2),nf(sum(after,x=>x.ot),2)]]
+   variance.innerHTML='<b dir="ltr">'+signed(delta)+' QAR · '+change+'</b>'+rows.map(r=>'<div class="ins-row">'+r.map(v=>'<span>'+esc(v)+'</span>').join('')+'</div>').join('')
+   const volume=(after.length-before.length)*old/before.length
+   lines.push(L(`تغيّر الصافي بين ${monthText(prior.month)} و${monthText(D.month)} بمقدار ${signed(delta)} ريال. أثر عدد السجلات ${signed(volume)} وأثر متوسط الصافي ${signed(delta-volume)} ريال.`,`Net change from ${monthText(prior.month)} to ${monthText(D.month)} was QAR ${signed(delta)}. Row count effect at prior mean pay was ${signed(volume)}, mean pay effect ${signed(delta-volume)} QAR.`))
+   facts.netChangeQAR=delta
+  }
+ }
+ if(!a.missing.includes('Documents')&&(a.expired||a.due)){
+  facts.expired=a.expired;facts.due30=a.due
+  lines.push(L(`راجع ${a.expired} مستندًا منتهيًا و${a.due} خلال 30 يومًا.`,`Review ${a.expired} expired documents and ${a.due} due within 30 days.`))
+ }
+ $('brief').textContent=lines.join(' ')
+ const button=$('ai'),draft=$('draft')
+ draft.textContent=''
+ button.disabled=false
+ button.onclick=async()=>{
+  let session
+  const opts={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:[lang]}]}
+  button.disabled=true
+  draft.textContent=L('جارٍ التحقق من النموذج المحلي…','Checking local model…')
+  try{
+   if(!window.LanguageModel||await window.LanguageModel.availability(opts)!=='available')throw Error()
+   if(version!==revision)return
+   session=await window.LanguageModel.create(opts)
+   const result=await session.prompt('Write two short HR review actions in '+(lang==='ar'?'Arabic':'English')+'. Do not infer causes or invent figures. Use only these aggregate metrics '+JSON.stringify(facts))
+   if(version===revision)draft.textContent=L('مسودة آلية للمراجعة · ','AI draft for review · ')+result
+  }catch{
+   if(version===revision)draft.textContent=L('تعذر تشغيل النموذج المحلي بهذه اللغة. الموجز الحسابي متاح أعلاه.','On-device AI unavailable in this language. The calculated brief remains above.')
+  }finally{session?.destroy?.();if(version===revision)button.disabled=false}
+ }
 }
 
 const start=s=>{D=WorkforceSample.create();if(TABS.some(t=>t[0]===s))tab=s;go();const ro=new ResizeObserver(size);ro.observe(cv);ro.observe($('main'));schedule(true);document.fonts?.ready.then(wires)};
