@@ -39,3 +39,13 @@ Manual browser-only estimates. No file uploads, employee database or saved input
 - [ar Workforce demo](https://hossamaly.com/ar/projects/workforce-lab.html)
 - [ar Templates](https://hossamaly.com/ar/tools/templates.html)
 - [ar Tools](https://hossamaly.com/ar/tools/)
+
+## Interactive HR articles
+- [All HR articles](https://hossamaly.com/en/insights/)
+- [Why did 120 applications produce only nine qualified candidates?](https://hossamaly.com/en/insights/shortlist-yield.html)
+- [Why did overtime cost rise by QAR 2,420?](https://hossamaly.com/en/insights/overtime-variance.html)
+- [Why did the HR queue grow after 68 requests were closed?](https://hossamaly.com/en/insights/hr-request-backlog.html)
+- [جميع مقالات الموارد البشرية](https://hossamaly.com/ar/insights/)
+- [لماذا تأهّل 9 مرشحين فقط من 120 طلب توظيف؟](https://hossamaly.com/ar/insights/shortlist-yield.html)
+- [لماذا زادت تكلفة العمل الإضافي 2,420 ريالًا؟](https://hossamaly.com/ar/insights/overtime-variance.html)
+- [كيف زاد رصيد الطلبات المفتوحة رغم إغلاق 68 طلبًا؟](https://hossamaly.com/ar/insights/hr-request-backlog.html)

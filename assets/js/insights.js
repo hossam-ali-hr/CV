@@ -14,6 +14,10 @@
     .toLocaleLowerCase(locale)
     .normalize('NFKD')
     .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[ـ]/g, '')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0)-1632))
     .trim();
 
   const fullText = JSON.parse(document.getElementById('search-index')?.textContent || '{}');
@@ -38,7 +42,7 @@
 
     if (count) {
       count.textContent = locale === 'ar'
-        ? `${visible} ${visible === 1 ? 'مقال' : 'مقالات متاحة'}`
+        ? visible === 1 ? "مقال واحد" : visible === 2 ? "مقالان" : `${visible} ${visible >= 3 && visible <= 10 ? 'مقالات' : 'مقالًا'}`
         : `${visible} ${visible === 1 ? 'article' : 'articles'} available`;
     }
     empty?.classList.toggle('show', visible === 0);

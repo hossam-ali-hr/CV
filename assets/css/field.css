@@ -1,0 +1,18 @@
+.field-note{width:min(92%,720px);margin:clamp(2rem,6vw,5rem) auto;font-size:1.1rem;line-height:1.85}
+.field-note h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.22;margin:1rem 0}
+.field-note h2{font-size:1.55rem;line-height:1.45;margin:2em 0 .45em}
+.field-note a{text-decoration:underline;text-underline-offset:.25em}
+.field-note .lead{margin:1rem 0 2rem}
+.field-note form{padding:clamp(1rem,4vw,2rem);border:1px solid #bed4d0;border-radius:18px;background:#eff7f5;margin-block:2rem;color:#122b3a}
+.field-note form h2{margin:0 0 1rem}
+.field-note form div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem;font-size:1rem}
+.field-note input{display:block;width:100%;padding:.65rem;background:white;border:1px solid #648484;border-radius:8px;font:inherit;color:inherit;direction:ltr}
+.field-note output{display:block;margin-block:1.2rem;border-block:1px solid #bed4d0;padding-block:.8rem}
+.field-note output span{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.field-note bdi{font-weight:700;color:#075d55}
+.field-note small{color:#962e18}
+.field-note button{display:block;background:#123645;color:white;border-radius:24px;padding:.55rem 1rem;font:inherit;cursor:pointer;margin-top:.75rem}
+.field-note aside{border-top:1px solid #bed4d0;margin-top:2rem}
+.field-note aside a{display:block;margin-block:.8rem}
+[dir=rtl] .field-note h1{line-height:1.5}
+@media print{.field-note button,.field-note aside{display:none}.field-note form{break-inside:avoid}}
