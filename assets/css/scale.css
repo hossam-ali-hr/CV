@@ -1,0 +1,49 @@
+.scale{padding-block:3rem 5rem;color:#123446;font-variant-numeric:tabular-nums}
+.scale header{max-width:820px;margin-bottom:2rem}
+.scale h1{font-size:clamp(2.1rem,5vw,4rem);line-height:1.22;margin:.75rem 0}
+.scale h2{font-size:clamp(1.25rem,3vw,1.7rem);margin:0}
+.scale p{margin:.85rem 0}
+.scale .hint,.scale label{font-size:.91rem;color:#405d65}
+.scale section,.scale details{padding:clamp(1rem,3vw,2rem);border:1px solid #ccdedb;border-radius:22px;background:white;margin-block:1.3rem}
+.scale #stats,.scale .inputs,.scale .split{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-block:1rem}
+.scale .split{grid-template-columns:1.65fr 1fr;gap:2rem;align-items:center}
+.scale #stats,.scale aside{background:#103343;color:#d7ecee;border-radius:18px;padding:1.5rem;font-size:.9rem}
+.scale #stats b,.scale strong{display:block;font-size:clamp(1.3rem,2vw,1.8rem);color:#98ecd6;direction:ltr;text-align:match-parent;overflow-wrap:anywhere}
+.scale strong{font-size:3rem}
+.scale input,.scale select{display:block;width:100%;min-width:0;background:#f7faf9;color:#123446;border:1px solid #b3cdca;border-radius:9px;padding:.65rem;margin-top:.35rem;font:inherit;font-size:1rem}
+.scale input[type=number]{direction:ltr}
+.scale label,.scale .split>*,.scale #stats>*{min-width:0}
+.scale label{display:block;font-weight:600}
+.scale :invalid{border-color:#bd4324}
+.scale #error{color:#9a3019}
+.scale button{border-radius:28px;padding:.65rem 1rem;background:#0c5c58;color:white;margin:.25rem;border:none;cursor:pointer;font:inherit;font-size:.91rem}
+.scale button:disabled,.scale :disabled{opacity:.5;cursor:default}
+.scale #remove,.scale #reset{color:#123446;background:#edf3f1}
+.scale .row,.scale .ends{display:flex;gap:.6rem;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-block:.8rem}
+.scale .ends,.scale .meter,.scale .rail{direction:ltr}
+.scale .meter,.scale .rail{height:9px;background:#c9e1dd;position:relative;border-radius:8px}
+.scale .meter i,.scale .rail i{position:absolute;background:#168372;border-radius:9px;height:100%}
+.scale .meter i{background:#ffc66b;width:6px;height:22px;top:-7px;transform:translateX(-50%)}
+.scale .meter{margin-top:1.6rem}
+.scale .band{display:grid;grid-template-columns:.65fr 1fr repeat(3,1.2fr) 3fr;align-items:center;padding:.7rem;gap:.5rem;border-bottom:1px solid #e2ebe9;font-size:.93rem}
+.scale .head{margin-top:1rem;color:#416363}
+.scale .selected{background:#dcf5ec;color:#074d46}
+.scale .scroll{overflow:auto}
+.scale table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.88rem}
+.scale th,.scale td{padding:.7rem .5rem;text-align:start;border-bottom:1px solid #dce5e3}
+.scale td:first-child{white-space:normal;overflow-wrap:anywhere;min-width:105px;max-width:230px}
+.scale summary{cursor:pointer;font-weight:bold}
+@media(max-width:840px){.scale .split{grid-template-columns:1fr}.scale .band{grid-template-columns:.6fr .9fr repeat(3,1.1fr);font-size:clamp(.68rem,2.65vw,.92rem);padding:.6rem .1rem;gap:.18rem;overflow-wrap:anywhere}.scale .rail{grid-column:1/-1}.scale #stats{grid-template-columns:1fr 1fr;padding:1rem}.scale #stats b{font-size:1.12rem}}
+@media print{@page{size:A4 landscape;margin:10mm}.site-header,.site-footer,.scale button,.scale section:nth-of-type(2),.scale details,.scale header p,.scale .rail,.skip-link,body>a{display:none!important}.scale{padding:0;width:100%;max-width:none;font-size:10pt}.scale section,.scale #stats{padding:6px;margin:4px 0;break-inside:avoid}.scale #stats,.scale #stats b{color:#123446;background:white}.scale h1,.scale h2,.scale #stats b{font-size:14pt}.scale .band,.scale td,.scale th{font-size:9pt;padding:2px}.scale .band{grid-template-columns:repeat(5,1fr)}.scale .scroll{overflow:visible}.scale table{white-space:normal}.scale select,.scale input{appearance:none;padding:0;font-size:9pt}.scale .inputs{margin:0}}
+@media print{
+.scale header{margin:0}.scale header .eyebrow{display:block!important}
+.scale #stats{grid-template-columns:repeat(4,1fr)}
+.scale .hint,.scale p,.scale .row{margin:3px 0;font-size:9pt}
+.scale .band,.scale td,.scale th,.scale h2,.scale p,.scale label{line-height:1.3}
+.scale .band{gap:1rem}.scale .head{margin-top:3px}
+.scale .inputs{grid-template-columns:1fr 1fr 1fr 1.6fr .6fr}
+.scale label:has(#rate:disabled){display:none}
+.scale tr{break-inside:avoid}
+.scale #error{display:block}
+.scale #error[hidden]{display:none}
+}
