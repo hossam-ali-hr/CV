@@ -85,3 +85,28 @@ for(const floor of [0,1,2])for(const limit of [false,true]){
 assert.equal(C.fit(salaries,{...policy,budget:0}),null)
 assert(C.fit(C.validate([{...row,to:3}]),{...policy,budget:1000000}).fixed)
 console.log('Budget comparison passed against exhaustive rate search')
+// Annual run rates include fixed allowances. Only basic pay compounds in years 2–3.
+const team=C.validate([{...row,basic:4000,allow:1000,n:100}])
+const setup=[2027,2000,5,0,10,10,null,7000000,0,10,null,0,0,10,80,0]
+const active={...policy,months:6},alternative={...active,raise:10}
+const projection=C.forecast(team,active,alternative,setup)
+assert.deepEqual(projection.years.map(y=>[y.opening,y.target,y.exits,y.replacement,y.expansion,y.close,y.excess]),[
+ [100,110,10,10,10,110,0],[110,110,11,11,0,110,0],[110,80,11,0,0,99,19]])
+assert.equal(projection.years[0].plans[0].cost,(105*(5000*6+5200*6)+20*2000)*100)
+assert.equal(projection.years[0].plans[1].balance,(7000000-105*(5000*6+5400*6)-20*2000)*100)
+assert.equal(projection.years[1].plans[0].payroll,110*5410*12*100)
+assert.equal(projection.years[2].plans[0].payroll,104.5*5410*12*100)
+assert.deepEqual(projection.costs,[2041334000,2107988000])
+assert.equal(projection.hires,projection.expansion+projection.replacement)
+assert.equal(projection.closing,100+projection.hires-projection.exits)
+const stopped=C.forecast(team,active,active,[2028,0,0,0,-100,100,null,0,0,0,null,0,0,0,12,0])
+assert.deepEqual(stopped.years.map(y=>y.close),[0,0,12])
+assert.equal(stopped.years[1].plans[0].cost,0)
+assert.throws(()=>C.validateHorizon(setup.with(5,101)),/horizon/)
+assert.throws(()=>C.validateHorizon(setup.with(6,-1)),/horizon/)
+assert.throws(()=>C.validateHorizon(setup.with(6,1.5)),/horizon/)
+const sampleBook=X.utils.book_new()
+X.utils.book_append_sheet(sampleBook,X.utils.aoa_to_sheet([['Employee ID','Company','Department','Job title','Basic QAR','Allowances QAR'],['EMP','A','IT','Analyst',4000,1000]]),'Employees')
+X.utils.book_append_sheet(sampleBook,X.utils.aoa_to_sheet([C.horizonFields,setup]),'Planning inputs')
+assert.deepEqual(C.importData(X,X.read(X.write(sampleBook,{type:'buffer',bookType:'xlsx'}),{type:'buffer'})).horizon,setup)
+console.log('Three-year staffing, payroll, budget and Excel round-trip passed')

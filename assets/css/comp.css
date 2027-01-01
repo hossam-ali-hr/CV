@@ -61,3 +61,33 @@ body.cp-print #comp .cp-verdict{background:white;color:#123645;padding:.45rem}
 body.cp-print #comp-root{display:flex;flex-direction:column}
 body.cp-print #comp #cp-plan{order:2}
 }
+#cp-horizon{scroll-margin-top:6rem;padding:clamp(.8rem,2vw,1.6rem);background:white;border:1px solid #c2dcd4;border-radius:18px;margin-block:1.6rem;min-width:0}
+#comp .cp-years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
+#comp .cp-years fieldset{margin:0;min-width:0;background:#f3f8f6;border:1px solid #c2dcd4;border-radius:12px;padding:.9rem}
+#comp .cp-years legend{font-size:1.15rem;font-weight:700;color:#10584f}
+#comp .cp-years input:disabled{opacity:.45}
+#comp .cp-forecast-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+#comp .cp-forecast-tiles div{border-radius:12px;padding:.9rem;background:#103645;color:#effff8;font-size:.88rem}
+#comp .cp-forecast-tiles bdi{display:block;color:#95eed4;font-size:clamp(1rem,1.6vw,1.42rem);font-weight:700;overflow-wrap:anywhere}
+#comp .cp-warn{background:#fff1df;color:#813e12;border-radius:10px;padding:.8rem 1.8rem}
+#comp .cp-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+#comp .cp-legend span:before{content:'';display:inline-block;background:#157462;width:.8rem;height:.8rem;border-radius:3px;margin-inline-end:.4rem}
+#comp .cp-hirebar{display:grid;grid-template-columns:4rem 1fr 4rem;gap:.6rem;align-items:center;margin:.55rem 0}
+#comp .cp-hirebar>div{display:flex;overflow:hidden;background:#e6efec;border-radius:5px;height:16px}
+#comp .cp-hirebar i{background:#157462}
+#comp .cp-hirebar i+i,#comp .cp-legend span+span:before{background:#df9141}
+#comp #cp-outlook .cp-scroll{margin:1rem 0}
+#comp .cp-method{font-size:.85rem;color:#476469}
+@media(max-width:760px){
+ #comp .cp-years{grid-template-columns:1fr}
+ #comp .cp-years fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+ #comp .cp-forecast-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+ body.cp-print #cp-horizon{order:3;break-before:page;margin:0;padding:0;border:none}
+ body.cp-print #comp .cp-forecast-tiles div,body.cp-print #comp .cp-forecast-tiles bdi{color:#143443;background:white;font-size:10pt;padding:.25rem}
+ body.cp-print .cp-hirebar i,body.cp-print .cp-legend span:before{print-color-adjust:exact}
+}
+#comp #cp-outlook td{direction:ltr;text-align:center;unicode-bidi:isolate}
+#comp #cp-outlook th{text-align:center}
+#comp #cp-assumptions input{scroll-margin-block:7rem}

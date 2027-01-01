@@ -30,9 +30,10 @@ root.innerHTML='<div class="cp-control"><div class="cp-actions">'+button('sync',
  panel(t('Salary bands · illustrative until calibrated','نطاقات الرواتب · افتراضية حتى المعايرة'),grid(field('base',t('G1 midpoint','منتصف G1'),3500,100,100000)+field('growth',t('Progression %','تدرج المنتصف ٪'),25,1,60,.1)+field('width',t('Margin ± %','الهامش ± ٪'),20,1,50,.1))+'<label>'+t('Pay floor','أرضية الراتب')+'<select id="cp-floor"><option>'+t('None','بدون')+'</option><option>'+t('Minimum','الحد الأدنى')+'</option><option>'+t('Midpoint','منتصف الدرجة')+'</option></select></label><label><input type="checkbox" id="cp-limit"> '+t('Cap at target maximum without cutting existing pay','تطبيق سقف الدرجة دون خفض الراتب الحالي')+'</label><div id="cp-bands"></div>')+'</div></div>'+
  '<div class="cp-actions cp-control">'+button('print',t('Executive report · PDF','تقرير الإدارة · PDF'))+button('download',t('Export scenario · Excel','تصدير السيناريو · Excel'))+button('transfer',dash?t('Send selection to salary analysis ↗','انقل الاختيار لتحليل الرواتب ↗'):t('Send selection to dashboard analysis ↗','انقل الاختيار لتحليل الداشبورد ↗'))+'</div>'+
  '<div id="cp-plan"><h3>'+t('Compare two plans','مقارنة خطتين')+'</h3><div class="cp-control"><p>'+t('B uses the same people, promotions, bands, months and budget as A. Only the two rates change. Start by editing B or fitting its general raise to the budget.','البديلة تستخدم نفس الموظفين والترقيات والدرجات والفترة والميزانية. غيّر النسبتين فقط أو احسب نسبة عامة تناسب الميزانية.')+'</p><div id="cp-alt">'+grid(field('altRaise',t('B · General raise %','B · زيادة عامة ٪'),3)+field('altPromo',t('B · Promotion %','B · زيادة الترقية ٪'),10))+'</div></div><div id="cp-compare"></div><div class="cp-control cp-actions">'+button('fit',t('Fit B to budget','اضبط البديلة وفق الميزانية'))+button('swap',t('Swap A and B','بدّل بين الخطتين'))+'</div><p class="cp-control">'+t('The budget tool holds B promotions fixed and finds the highest affordable cost in 0.01% steps up to 100%. For equal costs it selects the lowest rate. Switching plans changes the analysis only.','يثبّت الحساب نسبة ترقية البديلة ويبحث عن أعلى تكلفة ممكنة ضمن الميزانية بخطوة 0.01٪ حتى 100٪. عند تساوي التكلفة يختار أقل نسبة. تبديل الخطتين يغيّر التحليل فقط.')+'</p></div>'+
- '<p id="cp-invalid"  role="alert"></p><div id="cp-summary"></div><div class="cp-control" id="cp-lines"></div>'+
+ '<p id="cp-invalid"  role="alert"></p><div id="cp-summary"></div><div id="cp-horizon"></div><div class="cp-control" id="cp-lines"></div>'+
  panel(t('How the comparisons work','منهجية المقارنة'),'<p>'+t('Basic pay only. Peer gaps use the median of at least three employees with the same company, department, title and grade, including the employee. A gap beyond the threshold calls for review, not a finding of discrimination. Outliers use 1.5 × IQR for groups of five or more. Compression compares adjacent grade medians in each company and department. Overlap compares observed extremes. Small groups are sensitive to individual salaries.','المقارنة على الأساسي فقط. تُحسب الفجوة مقابل وسيط ثلاثة موظفين على الأقل بنفس الشركة والإدارة والمسمى والدرجة، بمن فيهم الموظف. تجاوز العتبة يستدعي المراجعة ولا يثبت تمييزًا. تُرصد القيم الشاذة خارج 1.5 من المدى الربيعي للمجموعات من خمسة أفراد فأكثر. يقارن الانضغاط وسيطي درجتين متجاورتين داخل الشركة والإدارة، ويقارن التداخل أعلى وأدنى الأجور المرصودة. تتأثر العينات الصغيرة براتب فرد واحد.')+'</p>')
 const errors={
+ horizon:t('Check the forecast inputs. Use whole people and percentages to two decimal places.','راجع مدخلات التوقع. أدخل أعدادًا صحيحة للموظفين ونسبًا بمنزلتين عشريتين على الأكثر.'),
  size:t('Maximum workbook size is 20 MB.','الحد الأقصى للملف 20 ميجابايت.'),count:t('Count must be 1–10,000.','العدد من 1 إلى 10,000.'),
  amount:t('Check positive basic pay and nonnegative allowances (up to QAR 1,000,000, two decimals).','راجع الأساسي الموجب والبدلات غير السالبة بحد أقصى مليون ريال ومنزلتين عشريتين.'),
  empty:t('No active employees.','لا يوجد موظفون نشطون.'),duplicate:t('Duplicate employee ID.','رمز موظف مكرر.'),missing:t('Missing ID, company, department or job.','ينقص الرمز أو الشركة أو الإدارة أو المسمى.'),
@@ -76,8 +77,9 @@ function setCompany(){
  options('dept',distinct(data.filter(r=>!$('company').value||r.co===$('company').value),'dept'),t('All departments','كل الإدارات'));filter()
 }
 const keys=['base','growth','width','raise','promo','months','budget','threshold']
-function load(rows,bench,type,settings=[3500,25,20,5,12,12,0,10,0,0],label=''){
+function load(rows,bench,type,settings=[3500,25,20,5,12,12,0,10,0,0],label='',horizon){
  if(dirty&&!confirm(t('Replace the current scenario and its edits?','استبدال السيناريو وتعديلاته؟')))return
+ resetHorizon(horizon)
  data=rows;markets=bench;kind=type;sourceName=label;dirty=false;$('error').textContent=''
  $('altRaise').value=settings[10]??3;$('altPromo').value=settings[11]??10
  keys.forEach((k,i)=>$(k).value=settings[i]);$('floor').selectedIndex=settings[8];$('limit').checked=!!settings[9]
@@ -133,7 +135,75 @@ function comparisonRows(a){
 }
 const compHead=[company,dept,t('Grades','الدرجات'),t('Staff','الأعداد'),t('Medians','الوسيطان'),t('Gap','الفجوة'),t('Review','المراجعة')]
 const compareHead=[t('Period · QAR','الفترة · ريال'),t('A · Active','A · الحالية'),t('B · Alternative','B · البديلة'),t('B − A','B − A')]
+const horizonKeys=['year','fee','infl2','infl3',...[0,1,2].flatMap(i=>['growthY','exitY','targetY','budgetY'].map(k=>k+i))]
+const startYear=Math.min(2097,Math.max(2027,new Date().getFullYear()))
+const defaultPlan=[startYear,0,3,3,...[1,2,3].flatMap(()=>[5,10,null,0])]
+const forecastTitle=t('Three-year workforce plan','تخطيط القوى العاملة لثلاث سنوات')
+const help=t('Estimates assume evenly timed staffing changes and the same pay mix for new hires. Annual payroll uses average opening and closing headcount. A and B apply once for the funded months in year one and carry forward. Later increases compound on basic pay only. Allowances per person stay fixed. No forced exits. Costs exclude benefits, overtime and other liabilities.','يفترض التقدير تغيّر الأعداد بالتساوي خلال السنة وتعيين الجدد بنفس متوسط الأجور. تُحسب الرواتب على متوسط عدد أول وآخر السنة. تسري زيادات الخطتين مرة واحدة لأشهر التمويل في السنة الأولى وتستمر بعدها. تتراكم زيادات السنتين التاليتين على الأساسي فقط مع ثبات بدلات الفرد. لا يُفترض إنهاء خدمات إضافية. التكاليف لا تشمل المزايا الأخرى أو الإضافي أو الالتزامات.')
+const horizonLabels=[t('Year','السنة'),t('Opening','البداية'),t('Target','المستهدف'),t('Exits','المغادرات'),t('Replacements','إحلال'),t('Growth hires','توسع'),t('Total hires','إجمالي التعيينات'),t('Closing','النهاية'),t('Above target','فوق الهدف')]
+const costLabels=[horizonLabels[0],t('Avg. staff','متوسط العدد'),t('Hiring','التوظيف'),t('Budget','الميزانية'),t('Payroll A','رواتب A'),t('Payroll B','رواتب B'),t('Total A','إجمالي A'),t('Total B','إجمالي B'),t('Balance A','متبقي A'),t('Balance B','متبقي B')]
+const yearCards=[0,1,2].map(i=>'<fieldset><legend id="cp-yearLabel'+i+'"></legend>'+
+ field('growthY'+i,t('Headcount growth %','نمو العدد ٪'),5,-100)+
+ field('targetY'+i,t('Exact target · optional','الهدف العددي · اختياري'),'',0,10000000,1).replace(' required','')+
+ field('exitY'+i,t('Expected exits %','المغادرات المتوقعة ٪'),10)+
+ field('budgetY'+i,t('Annual budget · QAR','الميزانية السنوية · ريال'),0,0,1e12)+'</fieldset>').join('')
+$('horizon').innerHTML='<h3>'+forecastTitle+'</h3><div class="cp-control" id="cp-assumptions"><p>'+t('Illustrative assumptions. An exact target overrides growth. Each annual budget covers payroll plus hiring, separate from the raise budget. Zero budget means unset.','الافتراضات للتجربة. إدخال عدد مستهدف يلغي نسبة النمو لتلك السنة. الميزانية السنوية للرواتب والتوظيف منفصلة عن ميزانية الزيادات. الصفر يعني عدم تحديد ميزانية.')+'</p>'+
+ grid(field('year',t('First year','سنة البداية'),startYear,2000,2097,1)+field('fee',t('Cost per hire · QAR','تكلفة التعيين للفرد · ريال'),0,0,1000000)+field('infl2',t('Year 2 basic growth %','زيادة الأساسي للسنة الثانية ٪'),3)+field('infl3',t('Year 3 basic growth %','زيادة الأساسي للسنة الثالثة ٪'),3))+
+ '<div class="cp-years">'+yearCards+'</div></div><div id="cp-outlook" aria-live="polite"></div><p class="cp-method">'+help+'</p><div class="cp-actions cp-control">'+button('resetH',t('Reset forecast inputs','استعادة افتراضات التوقع'))+button('exportH',t('Download full Excel','تنزيل ملف Excel الكامل'))+button('printH',t('Print report / PDF','طباعة التقرير / PDF'))+'<a href="#comp">'+t('Change staff or pay plans','تعديل الموظفين أو خطط الأجور')+'</a></div>'
+function resetHorizon(values=defaultPlan){
+ C.validateHorizon(values)
+ horizonKeys.forEach((k,i)=>$(k).value=values[i]??'')
+}
+function planValues(){
+ return horizonKeys.map(k=>k.startsWith('targetY')&&$(k).value===''?null:$(k).valueAsNumber)
+}
+function refreshHorizon(){
+ const out=$('outlook')
+ for(let i=0;i<3;i++){
+  $('yearLabel'+i).textContent=$('year').validity.valid?$('year').valueAsNumber+i:t('Year ','السنة ')+(i+1)
+  const growth=$('growthY'+i)
+  growth.disabled=$('targetY'+i).value!==''
+  if(growth.disabled&&(!Number.isFinite(growth.valueAsNumber)||growth.valueAsNumber < -100||growth.valueAsNumber>100||Math.abs(growth.valueAsNumber*100-Math.round(growth.valueAsNumber*100))>1e-6))growth.value=0
+ }
+ for(const k of ['exportH','printH','print','download','transfer'])$(k).disabled=true
+ if(!last?.comparison){out.textContent=t('Check the inputs in both pay plans above.','راجع مدخلات خطتي الرواتب أعلاه.');return}
+ last.horizon=null
+ if($('assumptions').querySelector(':invalid')){out.textContent=errors.horizon;return}
+ const values=planValues()
+ let h
+ try{h=C.forecast(last.detail,last.policy,last.comparison.q,values)}
+ catch(e){out.textContent=errors[e.message]||errors.horizon;return}
+ const movement=h.years.map(y=>[y.year,y.opening,y.target,y.exits,y.replacement,y.expansion,y.hires,y.close,y.excess])
+ const qar=x=>x===null?null:x/100
+ const costs=h.years.map((y,i)=>[y.year,y.avg,qar(y.recruitment),values[7+i*4]||null,...['payroll','cost','balance'].flatMap(k=>y.plans.map(s=>qar(s[k])))])
+ last.horizon={values,h,movement,costs}
+ const max=Math.max(...h.years.map(y=>y.hires),1)
+ const charts=h.years.map(y=>'<div class="cp-hirebar"><b>'+y.year+'</b><div><i style="width:'+100*y.replacement/max+'%"></i><i style="width:'+100*y.expansion/max+'%"></i></div><b>'+y.hires+'</b></div>').join('')
+ const tiles=[[t('Final staff','العدد النهائي'),fmt(h.closing)],[t('Hires needed','التعيينات المطلوبة'),fmt(h.hires)],['A · QAR',cash(h.costs[0])],['B · QAR',cash(h.costs[1])]]
+ const diff=h.costs[1]-h.costs[0]
+ const rates=[last.policy,last.comparison.q].map((p,i)=>(i?'B':'A')+' '+pct(p.raise)+' / '+pct(p.promo)).join(' · ')
+ const alerts=h.years.flatMap(y=>[
+  ...(y.excess?[y.year+' · '+t('Staff above target after expected departures: ','العدد فوق المستهدف بعد المغادرات المتوقعة: ')+y.excess]:[]),
+  ...y.plans.flatMap((s,j)=>s.balance<0?[y.year+' · '+['A','B'][j]+t(' over budget by QAR ',' تتجاوز الميزانية بالريال ')+cash(-s.balance)]:[])
+ ])
+ out.innerHTML='<p>'+esc(scope)+' · '+h.years[0].year+'–'+h.years[2].year+'</p><p class="cp-method">'+t('Year 1 general / promotion rates','نسب الزيادة العامة والترقية في السنة الأولى')+' · <bdi dir="ltr">'+rates+'</bdi></p><div class="cp-forecast-tiles">'+tiles.map(([k,v])=>'<div>'+k+'<bdi>'+v+'</bdi></div>').join('')+'</div>'+
+ '<p>'+t('Three-year cost difference (B − A) · QAR ','فرق تكلفة السنوات الثلاث (B − A) بالريال ')+'<bdi dir="ltr">'+cash(diff)+'</bdi></p>'+
+ (alerts.length?'<ul class="cp-warn">'+alerts.map(s=>'<li>'+s+'</li>').join('')+'</ul>':'')+
+ '<div class="cp-legend"><span>'+horizonLabels[4]+' · '+h.replacement+'</span><span>'+horizonLabels[5]+' · '+h.expansion+'</span></div>'+charts+
+ table(horizonLabels,movement)+'<h3>'+t('Annual costs and budget balances · QAR','التكاليف السنوية والمتبقي من الميزانية بالريال')+'</h3>'+
+ table(costLabels,costs.map(r=>r.map((v,i)=>v===null?'—':i?fmt(v):v)))+
+ '<p class="cp-method">'+t('Cost per hire · QAR ','تكلفة التعيين للفرد بالريال ')+fmt(values[1])+' · '+t('Basic growth Y2 / Y3','زيادة الأساسي للسنتين الثانية والثالثة')+' '+pct(values[2])+' / '+pct(values[3])+' · '+t('Year 1 funded months: ','أشهر الزيادة بالسنة الأولى: ')+last.policy.months+'</p>'
+ for(const k of ['exportH','printH','print','download','transfer'])$(k).disabled=false
+}
+$('assumptions').oninput=()=>{dirty=true;refreshHorizon()}
+$('resetH').onclick=()=>{resetHorizon();dirty=true;refreshHorizon()}
+$('exportH').onclick=()=>$('download').click()
+$('printH').onclick=()=>$('print').click()
+
 function compareRates(){
+ try{updateComparison()}finally{refreshHorizon()}
+}
+function updateComparison(){
  const area=$('compare')
  $('swap').disabled=$('fit').disabled=true
  area.replaceChildren()
@@ -258,6 +328,7 @@ $('template').onclick=guard(async()=>{
  const X=await excel(),wb=X.utils.book_new()
  sheet(X,wb,'Employees',[head])
  sheet(X,wb,'Market',[marketHead])
+ sheet(X,wb,'Planning inputs',[C.horizonFields,defaultPlan])
  sheet(X,wb,'Guide',[
  ['Compensation planning · monthly QAR','تخطيط الرواتب · مبالغ شهرية بالريال'],
  ['Employees: one row per ID. Count defaults to 1.','صف لكل رمز وظيفي فردي. العدد الافتراضي 1.'],
@@ -272,14 +343,14 @@ $('file').onchange=guard(async()=>{
  $('file').value='';$('file').disabled=true
  try{
   if(f.size>20*1024*1024)throw Error('size')
-  const X=await excel(),wb=X.read(await f.arrayBuffer(),{type:'array',sheets:['Employees','Market','Scenario'],cellFormula:false,cellHTML:false,cellText:false})
+  const X=await excel(),wb=X.read(await f.arrayBuffer(),{type:'array',sheets:['Employees','Market','Scenario','Planning inputs'],cellFormula:false,cellHTML:false,cellText:false})
   const result=C.importData(X,wb)
-  load(result.rows,result.markets,'excel',result.settings)
+  load(result.rows,result.markets,'excel',result.settings,'',result.horizon)
  }finally{$('file').disabled=false}
 })
 $('download').onclick=guard(async()=>{
  const X=await excel(),wb=X.utils.book_new()
- if(!last)return
+ if(!last?.horizon)return
  const {detail,comparisons,policy}=last
  sheet(X,wb,'Summary',[[t('Scope','النطاق'),scope],[t('Policy','السياسة'),last.terms],...last.stats])
  sheet(X,wb,'Employees',[head,...detail.map(r=>[r.id,r.co,r.dept,r.job,r.b/100,r.a/100,r.g?code(r.g):'',r.to?code(r.to):'',r.n])])
@@ -293,6 +364,10 @@ $('download').onclick=guard(async()=>{
  sheet(X,wb,'Analysis',[['ID','Current grade','New grade','Peer count','Peer median','Gap %','Basic / P50 %','New basic','Monthly delta','Period delta','Review'],...detail.map(r=>[r.id,code(r.g),code(r.to||r.g),r.peer?.n??0,r.peer?.n>=3?r.peer.mid/100:null,r.gap,r.ratio,r.next/100,r.change/100,r.change*policy.months/100,flags(r)])])
  sheet(X,wb,'Grades',[['Grade','Min','Mid','Max'],...policy.bands.map((a,i)=>[code(i+1),...a.map(v=>v/100)])])
  sheet(X,wb,'Compression',[compHead,...comparisonRows(comparisons)])
+ const {values,movement,costs,h}=last.horizon
+ sheet(X,wb,'Planning inputs',[C.horizonFields,values])
+ sheet(X,wb,'Workforce plan',[horizonLabels,...movement])
+ sheet(X,wb,'Workforce costs',[costLabels,...costs,[t('Three years','ثلاث سنوات'),null,null,null,null,null,h.costs[0]/100,h.costs[1]/100],[help]])
  X.writeFile(wb,'Compensation-Scenario.xlsx')
 })
 $('print').onclick=()=>{document.body.classList.add('cp-print');window.print()}
@@ -312,12 +387,13 @@ $('transfer').onclick=()=>{
  const settings=[...keys.map(k=>$(k).valueAsNumber),last.policy.floor,Number(last.policy.limit),...(last.comparison?[last.comparison.q.raise,last.comparison.q.promo]:[])]
  const rows=last.detail.map(({id,job,co,dept,g,to,b,a,n})=>({id,job,co,dept,g,to,basic:b/100,allow:a/100,n}))
  const refs=[...new Set(last.detail.map(r=>r.m).filter(Boolean))]
+ const horizon=last.horizon.values
  const dest=window.open(other+'?snapshot=1#comp','_blank')
  if(!dest){$('error').textContent=t('Allow a new tab to transfer the scenario.','اسمح بفتح تبويب جديد لنقل السيناريو.');return}
  const send=e=>{
   if(e.origin!==location.origin||e.source!==dest||e.data!=='comp-ready'||dest.closed)return
   if(dest.location.pathname!==other)return
-  dest.postMessage({type:'comp-snapshot',rows,refs,settings},location.origin)
+  dest.postMessage({type:'comp-snapshot',rows,refs,settings,horizon},location.origin)
   cleanup()
  }
  const timer=setTimeout(cleanup,45000)
@@ -331,9 +407,9 @@ if(window.opener&&location.hash==='#comp'){
   window.removeEventListener('message',accept)
   window.opener=null
   try{
-   const {rows,settings,refs}=e.data
+   const {rows,settings,refs,horizon}=e.data
    const mapped=refs.map(m=>C.market(m.job,m.v.map(x=>x/100),m.source))
-   load(C.validate(rows),new Map(mapped.map(m=>[C.key(m.job),m])),'shared',settings)
+   load(C.validate(rows),new Map(mapped.map(m=>[C.key(m.job),m])),'shared',settings,'',horizon)
    document.getElementById('comp').scrollIntoView()
   }catch(err){showError(err)}
  }
@@ -342,4 +418,5 @@ if(window.opener&&location.hash==='#comp'){
 }
 
 sync()
+if(location.hash==='#cp-horizon')requestAnimationFrame(()=>$('horizon').scrollIntoView())
 })()

@@ -144,6 +144,58 @@ function analyze(rows,policy,markets=new Map()){
  check(Number.isSafeInteger(total.cost)&&Number.isSafeInteger(total.next),'amount')
  return {total,detail,comparisons}
 }
+// Three annual periods. Monetary totals are in dirhams; input hire cost and budgets are in QAR.
+const horizonFields=['Start year','Cost per hire QAR','Basic growth Y2 %','Basic growth Y3 %',
+ ...[1,2,3].flatMap(i=>['Growth %','Exits %','Target','Budget QAR'].map(k=>'Y'+i+' '+k))]
+function validateHorizon(v){
+ const bounds=[[2000,2097,1],[0,1000000,100],[0,100,100],[0,100,100],
+  ...[1,2,3].flatMap(()=>[[-100,100,100],[0,100,100],[0,10000000,1],[0,1e12,100]])]
+ check(Array.isArray(v)&&v.length===bounds.length&&bounds.every(([lo,hi,k],i)=>{
+  const x=v[i]
+  if(i>=4&&i%4===2&&x===null)return true
+  return Number.isFinite(x)&&x>=lo&&x<=hi&&Math.abs(x*k-Math.round(x*k))<.0001
+ }),'horizon')
+ return v
+}
+function forecast(rows,p,q,settings){
+ const [start,hireFee,y2,y3]=validateHorizon(settings)
+ const n=rows.reduce((s,r)=>s+r.n,0)
+ check(n>0,'empty')
+ const ratio=(amount,num,den)=>{
+  const result=Number((BigInt(amount)*BigInt(num)+BigInt(Math.floor(den/2)))/BigInt(den))
+  check(Number.isSafeInteger(result),'amount')
+  return result
+ }
+ const allowances=rows.reduce((s,r)=>s+r.n*r.a,0)
+ const current=rows.reduce((s,r)=>s+r.n*r.b,0)
+ const basics=[p,q].map(policy=>rows.reduce((s,r)=>s+r.n*award(r,policy,r.to?policy.promo:policy.raise),0))
+ let opening=n
+ const years=[]
+ for(let i=0;i<3;i++){
+  const [growth,attrition,override,budget]=settings.slice(4+4*i,8+4*i)
+  const target=override??Math.round(opening*(10000+Math.round(growth*100))/10000)
+  const exits=Math.round(opening*Math.round(attrition*100)/10000)
+  const retained=opening-exits,hires=Math.max(0,target-retained)
+  const expansion=Math.max(0,target-opening),replacement=hires-expansion
+  const close=retained+hires,avg=(opening+close)/2
+  const recruitment=hires*cents(hireFee)
+  const plans=basics.map((base,j)=>{
+   if(i)basics[j]=ratio(base,10000+Math.round([0,y2,y3][i]*100),10000)
+   const adjustedMonths=i?12:p.months
+   const annual=BigInt(allowances)*12n+BigInt(basics[j])*BigInt(adjustedMonths)+BigInt(current)*BigInt(12-adjustedMonths)
+   const payroll=ratio(annual,opening+close,2*n),cost=payroll+recruitment
+   check(Number.isSafeInteger(cost),'amount')
+   return {payroll,cost,balance:budget?cents(budget)-cost:null}
+  })
+  years.push({year:start+i,opening,target,exits,replacement,expansion,hires,close,excess:close-target,avg,recruitment,plans})
+  opening=close
+ }
+ const sum=f=>years.reduce((s,y)=>s+f(y),0)
+ const costs=[0,1].map(j=>sum(y=>y.plans[j].cost))
+ check(costs.every(Number.isSafeInteger),'amount')
+ return {years,costs,hires:sum(y=>y.hires),exits:sum(y=>y.exits),replacement:sum(y=>y.replacement),expansion:sum(y=>y.expansion),closing:opening}
+}
+
 function importData(X,wb){
  const read=name=>X.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:null,blankrows:true})
  check(wb.Sheets.Employees,'columns')
@@ -191,10 +243,16 @@ function importData(X,wb){
    }
   }
  }
- return {rows:validate(rows),markets,settings}
+ let horizon
+ if(wb.Sheets['Planning inputs']){
+  const [names,vals]=read('Planning inputs')
+  check(names&&vals&&horizonFields.every((name,i)=>names[i]===name),'horizon')
+  horizon=validateHorizon(horizonFields.map((_,i)=>vals[i]??null))
+ }
+ return {rows:validate(rows),markets,settings,horizon}
 }
 const fields=['G1 midpoint','Progression %','Margin %','Raise %','Promotion %','Months','Budget QAR','Threshold %','Floor 0/1/2','Cap 0/1']
-const api={breakdown,fit,fields,key,validate,market,bands,summary,analyze,importData}
+const api={forecast,validateHorizon,horizonFields,breakdown,fit,fields,key,validate,market,bands,summary,analyze,importData}
 if(typeof module==='object'&&module.exports)module.exports=api
 else root.CompCore=api
 })(globalThis)
