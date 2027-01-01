@@ -51,5 +51,5 @@ Manual browser-only estimates. No file uploads, employee database or saved input
 - [كيف زاد رصيد الطلبات المفتوحة رغم إغلاق 68 طلبًا؟](https://hossamaly.com/ar/insights/hr-request-backlog.html)
 
 ## Job evaluation and salary structure
-- [Salary structure & job evaluation](https://hossamaly.com/en/tools/salary-scale.html)
-- [هيكل الرواتب وتقييم الوظائف](https://hossamaly.com/ar/tools/salary-scale.html)
+- [Salary structure & job evaluation](https://hossamaly.com/en/tools/salary-scale.html) — Search 3,771 Qatar occupation codes in English or Arabic, evaluate jobs and model eight salary bands and pay adjustments in QAR.
+- [هيكل الرواتب وتقييم الوظائف](https://hossamaly.com/ar/tools/salary-scale.html) — ابحث في 3,771 رمزًا مهنيًا في قطر بالعربية والإنجليزية، وقيّم الوظائف وقارن تكلفة تعديل الرواتب عبر ثماني درجات بالريال القطري.

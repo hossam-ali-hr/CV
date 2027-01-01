@@ -47,3 +47,21 @@
 .scale #error{display:block}
 .scale #error[hidden]{display:none}
 }
+.scale #directory{background:#f4f9f8}
+.scale .lookup{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.scale #list button{display:flex;align-items:center;justify-content:space-between;text-align:start;width:100%;margin:0 0 .45rem;gap:.65rem;color:#143744;background:white;border:1px solid #c3dcd6;border-radius:12px;min-height:3.55rem}
+.scale #list button[aria-pressed=true]{background:#103343;color:white}
+.scale #list small{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.scale #quick button{background:#d8eee8;color:#144942;font-size:.85rem;margin:.16rem;padding:.4rem .8rem}
+.scale #preview:not(:empty){border:1px solid #bfdad4;background:white;border-radius:16px;padding:1.2rem}
+.scale #preview h3{font-size:1.35rem;margin:.3rem 0}
+.scale #preview p{margin:.45rem 0}
+.scale #preview hr{border:0;border-top:1px solid #cbdfdc;margin:1rem 0}
+.scale .wage{font-size:1.6rem;color:#0d675a}
+.scale #directory a{text-decoration:underline}
+.scale #directory details{margin-bottom:0;padding:1rem}
+.scale #clean{background:#e2efed;color:#0d4f4b}
+.scale input:invalid{outline:2px solid #ad4118}
+.scale #ref{font-weight:600}
+@media(max-width:760px){.scale .lookup{grid-template-columns:1fr}.scale #list button{min-height:2.8rem;font-size:.85rem}.scale #preview{padding:.85rem}}
+@media print{.scale #directory{display:none!important}.scale td,.scale th{font-size:8pt}}
