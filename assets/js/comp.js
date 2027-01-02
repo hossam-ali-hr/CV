@@ -315,7 +315,7 @@ let reader
 function excel(){
  if(window.XLSX)return Promise.resolve(window.XLSX)
  return reader||=new Promise((resolve,reject)=>{
-  const s=document.createElement('script');s.src='/assets/vendor/xlsx-0.20.3.full.min.js'
+  const s=document.createElement('script');s.integrity='sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';s.src='/assets/vendor/xlsx-0.20.3.full.min.js?v=127c98d3f1921d01'
   s.onload=()=>resolve(window.XLSX);s.onerror=()=>{reader=null;reject(Error('load'))};document.head.append(s)
  })
 }

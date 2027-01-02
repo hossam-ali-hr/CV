@@ -14,6 +14,8 @@ with sync_playwright() as pw:
  for f in files:
   if str(f)=='index.html':continue
   tab.goto(base+str(f))
+  assert tab.evaluate("getComputedStyle(document.documentElement).display !== 'none'"),f
+  assert tab.evaluate("Array.from(document.scripts).every(s => !s.src || s.integrity.startsWith('sha384-'))"),f
  tab.goto(base+'en/tools/salary-scale.html')
  assert tab.evaluate("""async()=>{
   const file=new File([await (await fetch('/assets/templates/HR-Toolkit-Pro-Sample.xlsx')).blob()],'sample.xlsx')
@@ -26,3 +28,9 @@ with sync_playwright() as pw:
  }""")
  print(len(files)-1,'pages',len(errs),'errors',errs[:4])
  assert not errs
+ host=browser.new_page()
+ host.route('https://**/*',lambda r:r.abort())
+ for route in ['ar/tools/hub.html','en/projects/workforce-lab.html','ar/projects/org-chart.html','en/tools/salary-scale.html']:
+  host.set_content('<iframe src="'+base+route+'"></iframe>')
+  assert host.frames[1].evaluate("getComputedStyle(document.documentElement).display === 'none'"),route
+ print('Embedded tool views hidden')

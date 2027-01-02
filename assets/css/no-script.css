@@ -1,0 +1,4 @@
+html { display:block !important }
+body > * { display:none !important }
+body::before { display:block; padding:2rem; content:"Enable JavaScript to use this page." }
+html[lang=ar] body::before { content:"فعّل جافاسكربت لاستخدام هذه الصفحة." }

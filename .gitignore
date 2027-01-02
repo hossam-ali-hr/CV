@@ -1,0 +1,18 @@
+# Keep working copies of private reports and credentials outside public site commits.
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.tsv
+~$*
+HR-Hub-Session*.json
+__pycache__/
+node_modules/
+# Tracked public templates remain tracked. Review any new template before git add -f.

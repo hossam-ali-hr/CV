@@ -67,6 +67,6 @@
 /* Optional discovery controls do not block the page or calculators. */
 if(document.querySelector('.site-header .nav')){
   const discovery=document.createElement('script');
-  discovery.src='/assets/js/explore.js?v=2';
+  discovery.integrity='sha384-xbw6d4Lw684sn1u9Z3PRMhsqIWz/qXqfj3vuWvulrcZOykTUn8wIDDXqjD68F/aA';discovery.src='/assets/js/explore.js?v=c5bc3a7782f0ebce';
   document.head.appendChild(discovery);
 }

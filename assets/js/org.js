@@ -342,7 +342,7 @@ $('templates').onclick=e=>{
 addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()})
 $('print').onclick=()=>window.print()
 const excel=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((resolve,reject)=>{
- const s=document.createElement('script');s.src='/assets/vendor/xlsx-0.20.3.full.min.js';s.onload=()=>resolve(window.XLSX);s.onerror=()=>reject(Error(t('تعذر تحميل قارئ Excel','Excel reader unavailable')));document.head.append(s)
+ const s=document.createElement('script');s.integrity='sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';s.src='/assets/vendor/xlsx-0.20.3.full.min.js?v=127c98d3f1921d01';s.onload=()=>resolve(window.XLSX);s.onerror=()=>reject(Error(t('تعذر تحميل قارئ Excel','Excel reader unavailable')));document.head.append(s)
 })
 async function save(){
  try{

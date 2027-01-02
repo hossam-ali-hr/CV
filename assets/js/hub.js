@@ -40,7 +40,7 @@ menu.innerHTML='<select aria-label="'+t('اختر الأداة','Choose a tool')
 let db,file=null,state={},key='',people=[],active=[],pay=[],output=[],offset=0,dirty=false
 const say=s=>{$('msg').textContent=s}
 const touched=()=>Object.values(state).some(x=>Object.values(x).some(v=>Array.isArray(v)?v.length:v!==''&&v!==0))
-const excel=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const s=document.createElement('script');s.src='/assets/vendor/xlsx-0.20.3.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=no;document.head.append(s)})
+const excel=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const s=document.createElement('script');s.integrity='sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';s.src='/assets/vendor/xlsx-0.20.3.full.min.js?v=127c98d3f1921d01';s.onload=()=>ok(window.XLSX);s.onerror=no;document.head.append(s)})
 async function save(sheets,name){
  try{const X=await excel(),wb=X.utils.book_new()
  for(const [sheet,rows] of Object.entries(sheets)){
