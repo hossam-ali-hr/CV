@@ -12,9 +12,11 @@ jobs:
           persist-credentials: false
       - name: Validate client scripts
         run: |
-          for file in assets/js/{scale,comp-core,comp,workforce,workforce-data,lab,eos-core,entitlements-core}.js
+          for file in assets/js/{scale,comp-core,comp,workforce,workforce-data,lab,eos-core,entitlements-core,org,hub-core,hub-data,hub-knowledge,hub-reader,hub}.js
           do
             node --check "$file"
           done
       - name: Verify calculations and sample workbook
-        run: node tests/hr-regression.cjs
+        run: |
+          node tests/hr-regression.cjs
+          node tests/hub-core.cjs

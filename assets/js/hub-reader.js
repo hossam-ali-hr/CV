@@ -11,7 +11,7 @@ onmessage=({data})=>{
    const raw=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null})
    const norm=x=>String(x??'').split('\n')[0].trim()
    const start=raw.slice(0,8).findIndex(row=>row.some(v=>norm(v)==='Employee ID'))
-   if(start<0)throw Error(name)
+   if(start<0)throw {error:'header',sheet:name}
    if(name==='Employees')result.toolkit=start===7
    const headers=raw[start].map(norm)
    result[name]=raw.slice(start+1).flatMap((r,i)=>{
@@ -21,7 +21,8 @@ onmessage=({data})=>{
     return [obj]
    })
   }
-  if(!sheets.some(k=>result[k]?.length))throw Error('Empty')
+  if(!sheets.some(k=>wb.Sheets[k]))throw {error:'sheets'}
+  if(!sheets.some(k=>result[k]?.length))throw {error:'empty'}
   postMessage({result})
- }catch{postMessage({error:true})}
+ }catch(x){postMessage({error:x?.error||(/password/i.test(x?.message)?'password':'file'),sheet:x?.sheet||''})}
 }

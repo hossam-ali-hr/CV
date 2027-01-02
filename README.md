@@ -178,3 +178,9 @@ items excluded in the on-page scope still require separate review.
 ## Org chart
 
 `projects/org-chart.html` uses `assets/js/org.js` and `assets/css/org.css`. Ready-made structures live in `assets/templates/org/starters.json`; the page reads that file directly. After editing it, run `python scripts/build_org_templates.py` (needs XlsxWriter) to rebuild the Excel templates, then run `tests/org-browser.py`.
+
+## HR Intelligence Hub
+
+`tools/hub.html` (both languages) loads four scripts: `hub-core.js` (arithmetic, keyword and audit rules, no DOM), `hub-data.js` (audit checks and terms), `hub-knowledge.js` (skills and synonyms, role samples, interview questions, definitions) and `hub.js` (interface). `hub-reader.js` reads workbooks in a worker. Run `node tests/hub-core.cjs` after changing a rule and `tests/hub-browser.py` after changing a tool. `scripts/build_hub_template.py` rebuilds the Excel templates. Raise the `?v=` number in both pages when a script or stylesheet changes.
+
+In the audit register, a check rated Documented or Tested without evidence is scored as Partial. Session files hold typed inputs only, never the employee workbook.
