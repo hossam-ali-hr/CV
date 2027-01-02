@@ -40,7 +40,7 @@ menu.innerHTML='<select aria-label="'+t('اختر الأداة','Choose a tool')
 let db,file=null,state={},key='',people=[],active=[],pay=[],output=[],offset=0,dirty=false
 const say=s=>{$('msg').textContent=s}
 const touched=()=>Object.values(state).some(x=>Object.values(x).some(v=>Array.isArray(v)?v.length:v!==''&&v!==0))
-const excel=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const s=document.createElement('script');s.src='/assets/vendor/xlsx-0.18.5.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=no;document.head.append(s)})
+const excel=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const s=document.createElement('script');s.src='/assets/vendor/xlsx-0.20.3.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=no;document.head.append(s)})
 async function save(sheets,name){
  try{const X=await excel(),wb=X.utils.book_new()
  for(const [sheet,rows] of Object.entries(sheets)){
@@ -64,15 +64,16 @@ $('resume').onclick=()=>$('session').click()
 $('session').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return
  try{
-  const d=JSON.parse(await f.text());if(d.app!=='hr-hub'||typeof d.state!=='object')throw 0
+  if(f.size>5*1024*1024||!/[.]json$/i.test(f.name))throw 0
+  const d=JSON.parse(await f.text());if(d.version!==1||d.app!=='hr-hub'||typeof d.state!=='object')throw 0
   if(touched()&&!confirm(t('استبدال المدخلات الحالية؟','Replace current inputs?')))return
   const next={}
   for(const k of Object.keys(titles)){
    const from=d.state[k];if(!from||typeof from!=='object')continue
-   next[k]={}
+   next[k]=Object.create(null)
    for(const [n,v] of Object.entries(from)){
     if(n==='list'&&Array.isArray(v))next[k].list=v.filter(r=>Array.isArray(r)&&r.length===5).slice(0,500).map(r=>r.map(x=>String(x).slice(0,2000)))
-    else if(/^\w{1,20}$/.test(n)&&['string','number'].includes(typeof v))next[k][n]=typeof v==='number'?v:v.slice(0,50000)
+    else if(!['__proto__','constructor','prototype'].includes(n)&&/^\w{1,20}$/.test(n)&&['string','number'].includes(typeof v))next[k][n]=typeof v==='number'?v:v.slice(0,50000)
    }
   }
   state=next;dirty=false;show();say(t('تم استرجاع الجلسة.','Session restored.'))
@@ -87,17 +88,14 @@ function replace(data,f){
  $('src').textContent=(f?f.name:t('بيانات افتراضية','Example data'))+' · '+active.length+t(' موظف نشط',' active staff')
  show()
 }
-const readFaults={password:'الملف محمي بكلمة مرور. احفظ نسخة بدونها ثم أعد المحاولة.|This workbook has a password. Save a copy without one and try again.',header:'لم نجد عمود Employee ID في الصفوف الثمانية الأولى من ورقة |No Employee ID column in the first eight rows of sheet ',sheets:'لا توجد ورقة Employees أو Punches أو Payroll Run في الملف. استخدم قالب العمل.|The workbook has no Employees, Punches or Payroll Run sheet. Use the template.',empty:'الأوراق موجودة لكنها بلا سجلات.|The sheets are there but hold no records.',file:'تعذر قراءة الملف. تأكد أنه بصيغة XLSX.|This file could not be read. Check that it is an XLSX workbook.'}
+const readFaults={bookLimit:'ملف غير مدعوم أو كبير. استخدم XLSX حتى 20 ميجابايت وبأوراق أصغر.|Unsupported, large or slow workbook. Use XLSX up to 20 MB with smaller sheets.',password:'الملف محمي بكلمة مرور. احفظ نسخة بدونها ثم أعد المحاولة.|This workbook has a password. Save a copy without one and try again.',header:'لم نجد عمود Employee ID في الصفوف الثمانية الأولى من ورقة |No Employee ID column in the first eight rows of sheet ',sheets:'لا توجد ورقة Employees أو Punches أو Payroll Run في الملف. استخدم قالب العمل.|The workbook has no Employees, Punches or Payroll Run sheet. Use the template.',empty:'الأوراق موجودة لكنها بلا سجلات.|The sheets are there but hold no records.',file:'تعذر قراءة الملف. تأكد أنه بصيغة XLSX.|This file could not be read. Check that it is an XLSX workbook.'}
 async function load(f){
  $('upload').disabled=true;say(t('جارٍ التحقق من الملف…','Checking workbook…'))
- let worker
  try{
-  worker=new Worker('/assets/js/hub-reader.js?v=2')
-  const buf=await f.arrayBuffer()
-  const data=await new Promise((ok,no)=>{worker.onmessage=e=>e.data.result?ok(e.data.result):no(e.data);worker.onerror=()=>no({});worker.postMessage(buf,[buf])})
+  const data=await BookGuard.run('/assets/js/hub-reader.js?v=secure1',f)
   replace(data,f)
- }catch(x){say(tr(readFaults[x?.error]||readFaults.file)+(x?.sheet||''))}
- finally{worker?.terminate();$('upload').disabled=false}
+ }catch(x){say(tr(readFaults[x?.error||x?.message]||readFaults.file)+(x?.sheet||''))}
+ finally{$('upload').disabled=false}
 }
 function launch(org){
  const path='/'+lang+'/projects/'+(org?'org-chart':'workforce-lab')+'.html'

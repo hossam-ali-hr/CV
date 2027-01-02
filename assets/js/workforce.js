@@ -26,7 +26,7 @@ const num=v=>typeof v==='number'?v:0,sd=v=>typeof v==='number'&&v>1000?new Date(
 function fromBook(X,wb,ar){
  const rows=(n,need)=>{const ws=wb.Sheets[n];if(!ws){if(need)throw Error('sheet:'+n);return[]}
   const a=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,range:7,blankrows:false}),h=(a[0]||[]).map(x=>String(x??'').split('\n')[0].trim());
-  return a.slice(1).map(r=>{const o={};h.forEach((k,i)=>{if(k&&!(k in o))o[k]=r[i]});return o})};
+  return a.slice(1).map(r=>{const o=Object.create(null);h.forEach((k,i)=>{if(k&&!['__proto__','constructor','prototype'].includes(k)&&!(k in o))o[k]=r[i]});return o})};
  const er=rows('Employees',1).filter(r=>key(r['Employee ID']));if(!er.length)throw Error('empty');
  const entries=rows('Entitlements').filter(r=>key(r['Employee ID']));const ent=new Map(entries.map(r=>[key(r['Employee ID']),r]));
  const emps=er.map(r=>{const id=key(r['Employee ID']),x=ent.get(id)||{};return{id,manager:Object.hasOwn(r,'Manager ID')?key(r['Manager ID']):null,basic:r['Basic QAR'],gross:r['Gross QAR'],grade:key(r.Grade),name:key(r.Name)||id,co:key(r.Company),dept:key(r.Department),job:key(r['Job title']),join:sd(r['Join date']),reason:key(r['Exit reason']),exit:sd(r['Last working day']),stat:key(r.Status),yrs:num(r['Service years']),incomplete:!['Gratuity QAR','Leave value QAR','Ticket value QAR'].every(k=>Number.isFinite(x[k])),bal:num(x['Leave balance']),lq:num(x['Leave value QAR']),eos:num(x['Gratuity QAR']),tk:num(x['Ticket value QAR'])}});
@@ -51,9 +51,9 @@ function fromBook(X,wb,ar){
 if(worker){
  self.onmessage=({data})=>{
   try{
-   importScripts('/assets/vendor/xlsx-0.18.5.full.min.js')
+   importScripts('/assets/js/book-guard.js','/assets/vendor/xlsx-0.20.3.full.min.js')
    const wb=self.XLSX.read(data.buf,{type:'array',cellFormula:false,cellHTML:false,cellText:false,cellNF:false,sheets:['Employees','Leave','Documents','Entitlements','Payroll Run','Lists','Settings']})
-   self.postMessage({result:fromBook(self.XLSX,wb,data.ar)})
+   self.postMessage({result:fromBook(self.XLSX,BookGuard.bounds(self.XLSX,wb),data.ar)})
   }catch(error){self.postMessage({error:error.message||'read'})}
  }
  return
@@ -240,16 +240,11 @@ cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.cli
 $('q').oninput=e=>{const s=e.target.value.trim().toLowerCase();$('hits').innerHTML=s?(M.E.filter(x=>(x.id+' '+x.name+' '+(x.nameEn||'')).toLowerCase().includes(s)).slice(0,6).map(x=>`<button data-e="${esc(x.id)}">${esc(nm(x))}<small>${esc(x.id)}${L('، ',', ')}${esc(x.co)}</small></button>`).join('')||`<button disabled>${L('لا توجد نتيجة','No match')}</button>`):''};
 $('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('[data-e]')?.click();if(e.key==='Escape')$('hits').innerHTML=''};
 $('hits').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const id=b.dataset.e;if(co&&M.byId.get(id).co!==co){co='';go()}who=id;$('hits').innerHTML='';$('q').value='';paint()};
-const readBook=(buf)=>new Promise((resolve,reject)=>{
- const w=new Worker('/assets/js/workforce.js?v=suite6')
- const finish=(d)=>{w.terminate();d.result?resolve(d.result):reject(Error(d.error||'lib'))}
- w.onmessage=e=>finish(e.data);w.onerror=()=>finish({})
- w.postMessage({buf,ar:lang==='ar'},[buf])
-})
+const readBook=file=>BookGuard.run('/assets/js/workforce.js?v=secure1',file,buf=>({buf,ar:lang==='ar'}))
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const say=(a,b)=>$('msg').textContent=L(a,b);say('جارٍ قراءة الملف، قد يستغرق ذلك عدة ثوانٍ…','Reading the file, this can take a few seconds…');
  e.target.disabled=true
- try{const d=await readBook(await f.arrayBuffer());dept=compare='';period=11;hubFile=f;d.file=f.name;stop();prior=null;$('priorstatus').textContent='';D=d;co='';view='overview';tab='people';$('q').value='';$('hits').replaceChildren();$('msg').textContent='';go()}
- catch(x){const m=String(x.message||x);if(m==='missing')say('راجع الشركة وتواريخ انتهاء المستندات.','Check company names and document expiry dates.');else if(m==='duplicate')say('رقم موظف مكرر في سجل الموظفين أو المستحقات أو مسير الرواتب. لم يتم استيراد الملف.','Duplicate employee ID in Employees, Entitlements or Payroll Run. Import cancelled.');else if(m==='pay')say('راجع أرقام الموظفين والشركات ومطابقة صافي الراتب مع بنوده. لم يتم استيراد الملف.','Check payroll IDs, companies and net pay against the components. Import cancelled.');else if(m==='empty')say('لا يوجد موظفون في الملف. أضفهم في تبويب Employees واحفظ، ثم افتحه مجددًا.','No employees in this file. Add them in the Employees sheet, save, then open it again.');else if(m==='calc')say('لا توجد نتائج محفوظة للمعادلات. افتح الملف في Excel واحفظه، ثم أعد المحاولة.','The formulas have no saved results. Open the file in Excel, save it, then try again.');else if(/password|encrypt/i.test(m))say('الملف محمي بكلمة مرور للفتح. احفظ نسخة بدونها ثم أعد المحاولة.','This file needs a password to open. Save a copy without it, then try again.');else if(m==='lib')say('تعذّر تحميل قارئ Excel. تحقق من الاتصال ثم أعد المحاولة.','The Excel reader did not load. Check your connection and try again.');else say('الملف ليس بصيغة HR Toolkit. اختر HR-Toolkit-Pro.xlsx بعد حفظه.','This is not an HR Toolkit file. Choose HR-Toolkit-Pro.xlsx after saving it.')}
+ try{const d=await readBook(f);dept=compare='';period=11;hubFile=f;d.file=f.name;stop();prior=null;$('priorstatus').textContent='';D=d;co='';view='overview';tab='people';$('q').value='';$('hits').replaceChildren();$('msg').textContent='';go()}
+ catch(x){const m=String(x.message||x);if(m==='bookLimit')say('اختر ملف XLSX عاديًا حتى 20 ميجابايت بأوراق أصغر.','Use a standard XLSX up to 20 MB with smaller sheets.');else if(m==='missing')say('راجع الشركة وتواريخ انتهاء المستندات.','Check company names and document expiry dates.');else if(m==='duplicate')say('رقم موظف مكرر في سجل الموظفين أو المستحقات أو مسير الرواتب. لم يتم استيراد الملف.','Duplicate employee ID in Employees, Entitlements or Payroll Run. Import cancelled.');else if(m==='pay')say('راجع أرقام الموظفين والشركات ومطابقة صافي الراتب مع بنوده. لم يتم استيراد الملف.','Check payroll IDs, companies and net pay against the components. Import cancelled.');else if(m==='empty')say('لا يوجد موظفون في الملف. أضفهم في تبويب Employees واحفظ، ثم افتحه مجددًا.','No employees in this file. Add them in the Employees sheet, save, then open it again.');else if(m==='calc')say('لا توجد نتائج محفوظة للمعادلات. افتح الملف في Excel واحفظه، ثم أعد المحاولة.','The formulas have no saved results. Open the file in Excel, save it, then try again.');else if(/password|encrypt/i.test(m))say('الملف محمي بكلمة مرور للفتح. احفظ نسخة بدونها ثم أعد المحاولة.','This file needs a password to open. Save a copy without it, then try again.');else if(m==='lib')say('تعذّر تحميل قارئ Excel. تحقق من الاتصال ثم أعد المحاولة.','The Excel reader did not load. Check your connection and try again.');else say('الملف ليس بصيغة HR Toolkit. اختر HR-Toolkit-Pro.xlsx بعد حفظه.','This is not an HR Toolkit file. Choose HR-Toolkit-Pro.xlsx after saving it.')}
  e.target.disabled=false;e.target.value=''};
 // Document follow-up uses the same node as the dial, including category drill-down.
 $('main').insertAdjacentHTML('afterend','<div id="wf-register" hidden></div>')
@@ -408,7 +403,7 @@ $('prior').onchange=async e=>{
  $('loadprior').disabled=true
  status.textContent=L('جارٍ التحقق…','Checking…')
  try{
-  const previous=await readBook(await file.arrayBuffer())
+  const previous=await readBook(file)
   if(current!==D)return
   if(!previous.pay.length||!monthID(previous.month)||monthID(previous.month)>=monthID(D.month)){
    status.textContent=L('اختر مسيرًا غير فارغ لشهر أقدم من الشهر الحالي.','Select a non-empty payroll from an earlier month.')

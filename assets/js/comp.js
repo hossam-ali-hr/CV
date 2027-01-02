@@ -34,7 +34,7 @@ root.innerHTML='<div class="cp-control"><div class="cp-actions">'+button('sync',
  panel(t('How the comparisons work','منهجية المقارنة'),'<p>'+t('Basic pay only. Peer gaps use the median of at least three employees with the same company, department, title and grade, including the employee. A gap beyond the threshold calls for review, not a finding of discrimination. Outliers use 1.5 × IQR for groups of five or more. Compression compares adjacent grade medians in each company and department. Overlap compares observed extremes. Small groups are sensitive to individual salaries.','المقارنة على الأساسي فقط. تُحسب الفجوة مقابل وسيط ثلاثة موظفين على الأقل بنفس الشركة والإدارة والمسمى والدرجة، بمن فيهم الموظف. تجاوز العتبة يستدعي المراجعة ولا يثبت تمييزًا. تُرصد القيم الشاذة خارج 1.5 من المدى الربيعي للمجموعات من خمسة أفراد فأكثر. يقارن الانضغاط وسيطي درجتين متجاورتين داخل الشركة والإدارة، ويقارن التداخل أعلى وأدنى الأجور المرصودة. تتأثر العينات الصغيرة براتب فرد واحد.')+'</p>')
 const errors={
  horizon:t('Check the forecast inputs. Use whole people and percentages to two decimal places.','راجع مدخلات التوقع. أدخل أعدادًا صحيحة للموظفين ونسبًا بمنزلتين عشريتين على الأكثر.'),
- size:t('Maximum workbook size is 20 MB.','الحد الأقصى للملف 20 ميجابايت.'),count:t('Count must be 1–10,000.','العدد من 1 إلى 10,000.'),
+ bookLimit:t('Use a standard XLSX up to 20 MB with smaller sheets.','استخدم ملف XLSX حتى 20 ميجابايت بأوراق أصغر.'),size:t('Maximum workbook size is 20 MB.','الحد الأقصى للملف 20 ميجابايت.'),count:t('Count must be 1–10,000.','العدد من 1 إلى 10,000.'),
  amount:t('Check positive basic pay and nonnegative allowances (up to QAR 1,000,000, two decimals).','راجع الأساسي الموجب والبدلات غير السالبة بحد أقصى مليون ريال ومنزلتين عشريتين.'),
  empty:t('No active employees.','لا يوجد موظفون نشطون.'),duplicate:t('Duplicate employee ID.','رمز موظف مكرر.'),missing:t('Missing ID, company, department or job.','ينقص الرمز أو الشركة أو الإدارة أو المسمى.'),
  grade:t('Use G1–G8 or leave grade blank.','اختر G1 إلى G8 أو اترك الدرجة فارغة.'),promotion:t('Promotion grade must exceed the current grade.','يجب أن تكون درجة الترقية أعلى من الدرجة الحالية.'),
@@ -315,7 +315,7 @@ let reader
 function excel(){
  if(window.XLSX)return Promise.resolve(window.XLSX)
  return reader||=new Promise((resolve,reject)=>{
-  const s=document.createElement('script');s.src='/assets/vendor/xlsx-0.18.5.full.min.js'
+  const s=document.createElement('script');s.src='/assets/vendor/xlsx-0.20.3.full.min.js'
   s.onload=()=>resolve(window.XLSX);s.onerror=()=>{reader=null;reject(Error('load'))};document.head.append(s)
  })
 }
@@ -343,7 +343,7 @@ $('file').onchange=guard(async()=>{
  $('file').value='';$('file').disabled=true
  try{
   if(f.size>20*1024*1024)throw Error('size')
-  const X=await excel(),wb=X.read(await f.arrayBuffer(),{type:'array',sheets:['Employees','Market','Scenario','Planning inputs'],cellFormula:false,cellHTML:false,cellText:false})
+  const X=await excel(),wb=await BookGuard.run('/assets/js/book-reader.js',f,buf=>({buf,kind:'comp'}))
   const result=C.importData(X,wb)
   load(result.rows,result.markets,'excel',result.settings,'',result.horizon)
  }finally{$('file').disabled=false}

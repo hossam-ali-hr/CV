@@ -2,6 +2,7 @@
 import os
 from io import BytesIO
 from openpyxl import Workbook, load_workbook
+from browser_wait import wait_until
 from playwright.sync_api import sync_playwright
 TOOLS='home data time pay letters structure move succession budget job audit maturity offers match interview terms'.split()
 def book(**sheets):
@@ -26,13 +27,13 @@ with sync_playwright() as p:
   def go(k):
    if w<880:t.select_option('#modules select',k)
    else:t.click('#modules [data-k="'+k+'"]')
-   t.wait_for_function("k=>document.querySelector('#workspace').dataset.tool===k",arg=k)
+   wait_until(t,"k=>document.querySelector('#workspace').dataset.tool===k",arg=k)
    assert t.evaluate("document.documentElement.scrollWidth")<=w,(k,'overflow')
    assert not errors,(k,errors)
   def m():return t.locator('.metrics b').all_text_contents()
   def shot(k):t.screenshot(path='/tmp/hub-'+lang+'-'+k+'.png')
   def load(f):
-   t.set_input_files('#book',f);t.wait_for_function("!document.querySelector('#upload').disabled")
+   t.set_input_files('#book',f);wait_until(t,"!document.querySelector('#upload').disabled")
   for k in TOOLS:go(k);shot(k)
   # Example data: independently worked totals
   go('home');assert t.locator('.cards b').all_text_contents()==['1','1','6','1'],t.locator('.cards b').all_text_contents()
@@ -68,21 +69,21 @@ with sync_playwright() as p:
   with t.expect_download() as d:t.click('#keep')
   raw=d.value.path().read_bytes();assert b'Reem' not in raw and 'ريم'.encode() not in raw
   t.click('#demo');go('offers');assert t.input_value('#salaryB')=='0'
-  t.set_input_files('#session',dict(name='s.json',mimeType='application/json',buffer=raw));t.wait_for_function("document.querySelector('#salaryB').value==='5000'")
+  t.set_input_files('#session',dict(name='s.json',mimeType='application/json',buffer=raw));wait_until(t,"document.querySelector('#salaryB').value==='5000'")
   go('succession');assert t.locator('tbody tr').count()==1
-  go('data');t.set_input_files('#session',dict(name='s.json',mimeType='application/json',buffer=b'{}'));t.wait_for_function("document.querySelector('#msg').textContent");assert 'صالح' in t.inner_text('#msg') or 'valid' in t.inner_text('#msg')
+  go('data');t.set_input_files('#session',dict(name='s.json',mimeType='application/json',buffer=b'{}'));wait_until(t,"document.querySelector('#msg').textContent");assert 'صالح' in t.inner_text('#msg') or 'valid' in t.inner_text('#msg')
   # HR Toolkit sample and hand-over both ways
   load('assets/templates/HR-Toolkit-Pro-Sample.xlsx');assert '16' in t.inner_text('#src')
   for k in TOOLS:go(k)
   go('home');shot('toolkit');print(lang,'toolkit',t.locator('.cards b').all_text_contents())
   go('pay');print(t.locator('.chips').all_inner_texts())
   with ctx.expect_page() as win:t.click('#dashboard')
-  dest=win.value;dest.wait_for_function("document.querySelector('#wf-big')?.textContent==='16'")
+  dest=win.value;wait_until(dest,"document.querySelector('#wf-big')?.textContent==='16'")
   dest.on('dialog',lambda d:d.accept())
   with ctx.expect_page() as back:
    if w<980:dest.select_option('#suite-menu select','hub')
    else:dest.click('#suite-menu a[href*="hub.html"]')
-  back.value.wait_for_function("document.getElementById('src')?.textContent.includes('16')")
+  wait_until(back.value,"document.getElementById('src')?.textContent.includes('16')")
   # Hub template filled in, and workbooks with faults
   wb=load_workbook('assets/templates/HR-Hub-Template-'+lang.upper()+'.xlsx');e=wb['Employees']
   for i,v in enumerate(['007','Test','Co','HR','Officer',None,5000,7000,'Active']):e.cell(2,i+1).value=v

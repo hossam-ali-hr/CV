@@ -1,5 +1,6 @@
 """Run from repository root with Playwright and a local HTTP server on 8822."""
 import os
+from browser_wait import wait_until
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROME'),args=['--disable-gpu'])
@@ -22,7 +23,7 @@ with sync_playwright() as p:
         assert '13.4' in page.inner_text('#wf-forecast'),page.inner_text('#wf-forecast')
         navigate('report')
         page.click('#wf-ai')
-        page.wait_for_function("!document.querySelector('#wf-ai').disabled")
+        wait_until(page,"!document.querySelector('#wf-ai').disabled")
         assert page.inner_text('#wf-draft')
         navigate('overview')
         page.select_option('#wf-co','Company A')
@@ -47,11 +48,11 @@ with sync_playwright() as p:
         for tab in ['pay','leave','owed','people']:
             page.click('#wf-t-'+tab)
         page.set_input_files('#wf-file','assets/templates/HR-Toolkit-Pro-Sample.xlsx')
-        page.wait_for_function("!document.querySelector('#wf-file').disabled")
+        wait_until(page,"!document.querySelector('#wf-file').disabled")
         assert page.text_content('#wf-big')=='16' and '97,311.78' in page.inner_text('#wf-kpis')
         navigate('forecast')
         page.set_input_files('#wf-prior','assets/templates/HR-Toolkit-Pro-Sample.xlsx')
-        page.wait_for_function("!document.querySelector('#wf-loadprior').disabled")
+        wait_until(page,"!document.querySelector('#wf-loadprior').disabled")
         assert page.inner_text('#wf-priorstatus') and not page.is_visible('#wf-clearprior')
         import zipfile,io,re
         buf=io.BytesIO()
@@ -63,7 +64,7 @@ with sync_playwright() as p:
                     data=data.replace(b'<v>9000</v>',b'<v>8900</v>',1).replace(b'<v>12300</v>',b'<v>12200</v>',2)
                 dst.writestr(name,data)
         page.set_input_files('#wf-prior',dict(name='prior.xlsx',mimeType='application/octet-stream',buffer=buf.getvalue()))
-        page.wait_for_function("!document.querySelector('#wf-loadprior').disabled")
+        wait_until(page,"!document.querySelector('#wf-loadprior').disabled")
         assert '+100 QAR' in page.inner_text('#wf-variance'),page.inner_text('#wf-priorstatus')
         navigate('report')
         page.evaluate("""Object.defineProperty(window,'LanguageModel',{configurable:true,value:{
@@ -76,7 +77,7 @@ with sync_playwright() as p:
         page.click('#wf-clearprior')
         assert not page.inner_text('#wf-draft')
         if lang=='en':
-            page.add_script_tag(url='/assets/vendor/xlsx-0.18.5.full.min.js')
+            page.add_script_tag(url='/assets/vendor/xlsx-0.20.3.full.min.js')
             for count in [500,5000,10000,-1]:
                 elapsed=page.evaluate("""async n=>{
                   const X=window.XLSX,wb=X.utils.book_new()

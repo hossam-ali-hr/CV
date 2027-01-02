@@ -163,7 +163,7 @@ items excluded in the on-page scope still require separate review.
 
 - `assets/js/workforce-data.js`: 440 invented employees. The previews on the home, projects and tools pages use the same data.
 - `assets/js/workforce.js` and `assets/css/workforce.css`: the dashboard. Text follows the page's `lang` attribute.
-- `assets/vendor/xlsx-0.18.5.full.min.js`: SheetJS Community Edition (Apache-2.0), loaded only when a visitor opens a workbook.
+- `assets/vendor/xlsx-0.20.3.full.min.js`: SheetJS Community Edition (Apache-2.0), loaded only when a visitor opens a workbook.
 - `assets/templates/HR-Toolkit-Pro.xlsx`: the blank workbook the dashboard can read. Never commit a copy with real employee data; this repository is public.
 
 ## Search and sharing
@@ -184,3 +184,8 @@ items excluded in the on-page scope still require separate review.
 `tools/hub.html` (both languages) loads four scripts: `hub-core.js` (arithmetic, keyword and audit rules, no DOM), `hub-data.js` (audit checks and terms), `hub-knowledge.js` (skills and synonyms, role samples, interview questions, definitions) and `hub.js` (interface). `hub-reader.js` reads workbooks in a worker. Run `node tests/hub-core.cjs` after changing a rule and `tests/hub-browser.py` after changing a tool. `scripts/build_hub_template.py` rebuilds the Excel templates. Raise the `?v=` number in both pages when a script or stylesheet changes.
 
 In the audit register, a check rated Documented or Tested without evidence is scored as Partial. Session files hold typed inputs only, never the employee workbook.
+
+### Browser protections
+Run `python3 scripts/security_policy.py --write` after reviewing new HTML or inline code. Check the resulting changes before committing. The site allows scripts from its own origin and hashes the few approved inline blocks. The HTML policy does not replace hosting controls such as the frame-ancestors response header.
+The vendored SheetJS 0.20.3 distribution matches the official standalone script and the package distribution. Verify the upstream file before changing the test checksum.
+Workbook import accepts ordinary XLSX files up to 20 MiB, up to 128 MiB of declared uncompressed entries and 2,000 entries. Decoded worksheets used by the tools are capped at 100,000 rows and 256 columns each and four million cells in total. File parsing takes place in a worker with a 30 second timeout. Session JSON is limited to 5 MiB. These are resource safeguards. They do not establish the trustworthiness of a file.

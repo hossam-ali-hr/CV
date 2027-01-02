@@ -342,7 +342,7 @@ $('templates').onclick=e=>{
 addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()})
 $('print').onclick=()=>window.print()
 const excel=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((resolve,reject)=>{
- const s=document.createElement('script');s.src='/assets/vendor/xlsx-0.18.5.full.min.js';s.onload=()=>resolve(window.XLSX);s.onerror=()=>reject(Error(t('تعذر تحميل قارئ Excel','Excel reader unavailable')));document.head.append(s)
+ const s=document.createElement('script');s.src='/assets/vendor/xlsx-0.20.3.full.min.js';s.onload=()=>resolve(window.XLSX);s.onerror=()=>reject(Error(t('تعذر تحميل قارئ Excel','Excel reader unavailable')));document.head.append(s)
 })
 async function save(){
  try{
@@ -364,7 +364,7 @@ $('file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
  e.target.value=''
  try{
-  const X=await excel(),wb=X.read(await file.arrayBuffer(),{type:'array',cellHTML:false,cellFormula:false,sheets:['Employees','Org Chart']})
+  const X=await excel(),wb=await BookGuard.run('/assets/js/book-reader.js',file,buf=>({buf,kind:'org'}))
   const toolkit=!wb.Sheets['Org Chart'],ws=wb.Sheets['Org Chart']||wb.Sheets.Employees
   if(!ws)throw Error(t('اختر ملف القالب أو HR Toolkit.','Use the template or HR Toolkit.'))
   const [header,...records]=X.utils.sheet_to_json(ws,{header:1,range:toolkit?7:0,raw:false,blankrows:true,defval:''})
@@ -388,7 +388,7 @@ $('file').onchange=async e=>{
   if(faults.length)throw Error(t('صحّح الملف ثم أعد استيراده:','Fix the file, then import it again:')+'\n'+faults.slice(0,8).join('\n')+(faults.length>8?'\n'+t('وملاحظات أخرى: ','More issues: ')+(faults.length-8):''))
   if(!data.length)throw Error(t('لا توجد سجلات قابلة للاستيراد.','No eligible employees found.'))
   if(replaceOK())apply(data,'',local)
- }catch(err){info(err.message)}
+  }catch(err){info(err.message==='bookLimit'?t('اختر ملف XLSX عاديًا حتى 20 ميجابايت بحجم بيانات أقل.','Use a standard XLSX up to 20 MB with fewer rows or smaller sheets.'):err.message)}
 }
 apply(sample())
 if(location.hash==='#templates')gallery().then(()=>{$('start').scrollTop=0;window.history.replaceState(null,'',location.pathname)})

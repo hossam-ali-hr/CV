@@ -48,7 +48,7 @@ assert.throws(()=>C.validate([{...row,to:2}]),/promotion/)
 assert.throws(()=>C.validate([{...row,g:9}]),/grade/)
 assert.throws(()=>C.market('Tech',[10,8,9],'Test'),/market/)
 const fs=require('node:fs')
-const X=require(dir+'../vendor/xlsx-0.18.5.full.min.js')
+const X=require(dir+'../vendor/xlsx-0.20.3.full.min.js')
 const wb=X.read(fs.readFileSync(dir+'../templates/HR-Toolkit-Pro-Sample.xlsx'),{type:'buffer'})
 const parsed=C.importData(X,wb)
 assert.equal(parsed.rows.length,16)
@@ -110,3 +110,9 @@ X.utils.book_append_sheet(sampleBook,X.utils.aoa_to_sheet([['Employee ID','Compa
 X.utils.book_append_sheet(sampleBook,X.utils.aoa_to_sheet([C.horizonFields,setup]),'Planning inputs')
 assert.deepEqual(C.importData(X,X.read(X.write(sampleBook,{type:'buffer',bookType:'xlsx'}),{type:'buffer'})).horizon,setup)
 console.log('Three-year staffing, payroll, budget and Excel round-trip passed')
+
+// Also run on push and pull requests through the existing read-only CI job.
+const digest=require('node:crypto').createHash('sha256')
+digest.update(fs.readFileSync(dir+'../vendor/xlsx-0.20.3.full.min.js'))
+assert.equal(digest.digest('hex'),'cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41')
+require('node:child_process').execFileSync('python3',['scripts/security_policy.py'],{stdio:'inherit'})

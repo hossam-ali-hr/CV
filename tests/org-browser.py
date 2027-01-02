@@ -1,4 +1,5 @@
 """Serve the site on 8822. Set CHROME to a Chromium executable."""
+from browser_wait import wait_until
 from playwright.sync_api import sync_playwright
 import base64
 import os
@@ -61,7 +62,7 @@ with sync_playwright() as p:
   def roundtrip(t):
    with t.expect_download() as d:t.click('#save')
    t.set_input_files('#file',dict(name='org.xlsx',mimeType='application/octet-stream',buffer=d.value.path().read_bytes()))
-   t.wait_for_function("document.querySelector('#undo').disabled && !document.querySelector('#notice').textContent && !document.querySelector('#source').textContent.includes('Unsaved')")
+   wait_until(t,"document.querySelector('#undo').disabled && !document.querySelector('#notice').textContent && !document.querySelector('#source').textContent.includes('Unsaved')")
   roundtrip(t)
   t.fill('#search','Test person')
   t.click('[data-id=TEST]')
@@ -76,7 +77,7 @@ with sync_playwright() as p:
    assert t.locator('#facts b').first.inner_text()=='0'
    if key=='group':t.screenshot(path='/tmp/group-'+lang+'.png',full_page=True)
    t.set_input_files('#file','assets/templates/org/Org-Chart-'+key.title()+'-'+lang.upper()+'.xlsx')
-   t.wait_for_function("document.querySelector('#source').textContent.match(/Local|محلي/)")
+   wait_until(t,"document.querySelector('#source').textContent.match(/Local|محلي/)")
    assert str(size) in t.inner_text('.gaps'),key
    t.click('#blank')
   t.click('[data-start=blank]')
@@ -88,11 +89,11 @@ with sync_playwright() as p:
   # Import faults name the worksheet row.
   book=t.evaluate('''()=>{const X=XLSX,w=X.utils.book_new();X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Employee ID','Name','Manager ID'],['1','A',''],[],['1','B',''],['3','','1']]),'Org Chart');return X.write(w,{type:'base64'})}''')
   t.set_input_files('#file',dict(name='bad.xlsx',mimeType='application/octet-stream',buffer=base64.b64decode(book)))
-  t.wait_for_function("document.querySelector('#notice').textContent")
+  wait_until(t,"document.querySelector('#notice').textContent")
   assert '4 ·' in t.inner_text('#notice') and '5 ·' in t.inner_text('#notice'),t.inner_text('#notice')
   t.goto(url+'workforce-lab.html')
   t.set_input_files('#wf-file','assets/templates/HR-Toolkit-Pro-Sample.xlsx')
-  t.wait_for_function("!document.querySelector('#wf-file').disabled")
+  wait_until(t,"!document.querySelector('#wf-file').disabled")
   with ctx.expect_page() as dest:
    if width<980:t.select_option('#suite-menu select','org')
    else:t.click('#suite-menu [href*="org-chart"]')
